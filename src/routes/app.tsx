@@ -12,7 +12,7 @@ export const Route = createFileRoute("/app")({
   component: AppLayout,
 });
 
-const NAV = [
+const NAV: { to: string; label: string; icon: typeof LayoutDashboard; exact?: boolean }[] = [
   { to: "/app", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/app/pos", label: "POS Billing", icon: ShoppingCart },
   { to: "/app/kds", label: "Kitchen", icon: ChefHat },
@@ -23,7 +23,7 @@ const NAV = [
   { to: "/app/ai", label: "AI Copilot", icon: Sparkles },
   { to: "/app/subscription", label: "Subscription", icon: CreditCard },
   { to: "/app/settings", label: "Settings", icon: Settings },
-] as const;
+];
 
 function AppLayout() {
   const loc = useLocation();
