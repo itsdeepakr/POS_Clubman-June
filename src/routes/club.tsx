@@ -80,12 +80,12 @@ function Phone() {
 
 function BottomTabs() {
   const loc = useLocation();
-  const tabs = [
+  const tabs: { to: "/club" | "/club/calendar" | "/club/community" | "/club/profile"; label: string; icon: typeof Home; exact?: boolean }[] = [
     { to: "/club", label: "Home", icon: Home, exact: true },
     { to: "/club/calendar", label: "Calendar", icon: Calendar },
     { to: "/club/community", label: "Community", icon: MessageSquare },
     { to: "/club/profile", label: "Profile", icon: User },
-  ] as const;
+  ];
   return (
     <nav className="absolute bottom-0 inset-x-0 bg-card/95 backdrop-blur border-t border-border z-30">
       <div className="grid grid-cols-4">
