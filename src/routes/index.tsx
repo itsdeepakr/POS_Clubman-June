@@ -60,11 +60,11 @@ function Hero() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link to="/app" className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-primary-gradient text-primary-foreground font-semibold shadow-elegant hover:opacity-95">
-              Launch Live Demo <ArrowRight className="w-4 h-4"/>
+              Launch POS Demo <ArrowRight className="w-4 h-4"/>
             </Link>
-            <a href="#pricing" className="inline-flex items-center gap-2 px-6 py-3 rounded-md border border-border bg-card font-semibold hover:border-primary transition">
-              See pricing
-            </a>
+            <Link to="/club" className="inline-flex items-center gap-2 px-6 py-3 rounded-md border border-border bg-card font-semibold hover:border-primary transition">
+              Open Club App <Sparkles className="w-4 h-4"/>
+            </Link>
           </div>
           <div className="mt-8 flex items-center gap-6 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5"><Check className="w-3.5 h-3.5 text-success"/> 14-day trial</span>

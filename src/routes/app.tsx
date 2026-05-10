@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
 import { RaktixProvider } from "@/lib/raktix-store";
-import { LayoutDashboard, ShoppingCart, ChefHat, UtensilsCrossed, Boxes, Users, BarChart3, Sparkles, CreditCard, Settings } from "lucide-react";
+import { LayoutDashboard, ShoppingCart, ChefHat, UtensilsCrossed, Boxes, Users, BarChart3, Sparkles, CreditCard, Settings, Trophy } from "lucide-react";
 
 export const Route = createFileRoute("/app")({
   head: () => ({
@@ -54,7 +54,14 @@ function AppLayout() {
               );
             })}
           </nav>
-          <div className="p-4 border-t border-sidebar-border">
+          <div className="p-4 border-t border-sidebar-border space-y-3">
+            <Link to="/club" className="flex items-center gap-3 rounded-lg bg-primary/15 hover:bg-primary/25 transition p-3 text-sidebar-foreground">
+              <Trophy className="w-4 h-4 text-primary"/>
+              <div className="min-w-0">
+                <div className="text-xs font-semibold leading-none">Club Management</div>
+                <div className="text-[10px] text-sidebar-foreground/60 mt-1">Open the connected member app</div>
+              </div>
+            </Link>
             <div className="rounded-lg bg-sidebar-accent/60 p-3">
               <div className="text-xs font-semibold">Pro Trial · 12 days left</div>
               <div className="text-[11px] text-sidebar-foreground/60 mt-1">All AI features unlocked</div>
