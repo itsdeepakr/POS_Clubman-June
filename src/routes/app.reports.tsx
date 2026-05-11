@@ -38,7 +38,7 @@ function Reports() {
   const colors = ["oklch(0.55 0.22 25)", "oklch(0.78 0.16 65)", "oklch(0.62 0.15 145)", "oklch(0.55 0.18 270)", "oklch(0.65 0.18 200)"];
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8 max-w-[1400px] space-y-6">
       <header>
         <h1 className="text-2xl sm:text-3xl font-display font-bold flex items-center gap-2"><BarChart3 className="w-7 h-7 text-primary"/>Reports & Analytics</h1>
         <p className="text-sm text-muted-foreground mt-1">All-time financial overview</p>

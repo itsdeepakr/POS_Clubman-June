@@ -17,7 +17,7 @@ function CRM() {
   const tierColor = { Gold: "bg-accent text-accent-foreground", Silver: "bg-muted text-foreground", Bronze: "bg-secondary text-secondary-foreground" };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px]">
+    <div className="p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8 max-w-[1400px]">
       <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl sm:text-3xl font-display font-bold flex items-center gap-2"><Users className="w-7 h-7 text-primary"/>Customer CRM</h1>

@@ -28,7 +28,7 @@ function Dashboard() {
   const top = Object.entries(itemSales).sort((a,b) => b[1] - a[1]).slice(0, 5);
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8 max-w-[1400px]">
+    <div className="p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8 space-y-6 lg:space-y-8 max-w-[1400px]">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm text-muted-foreground font-medium">Welcome back to RAKTIX</p>

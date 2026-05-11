@@ -20,7 +20,7 @@ function Subscription() {
   const [withAI, setWithAI] = useState(true);
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] space-y-6 lg:space-y-8">
+    <div className="p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8 max-w-[1400px] space-y-6 lg:space-y-8">
       <header className="flex items-end justify-between flex-wrap gap-4">
         <div>
           <h1 className="text-3xl font-display font-bold flex items-center gap-2"><CreditCard className="w-7 h-7 text-primary"/>Subscription</h1>

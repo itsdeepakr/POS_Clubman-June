@@ -21,7 +21,7 @@ function SettingsPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-3xl">
+    <div className="p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8 max-w-3xl">
       <header className="mb-6">
         <h1 className="text-3xl font-display font-bold flex items-center gap-2"><SettingsIcon className="w-7 h-7 text-primary"/>Settings</h1>
         <p className="text-sm text-muted-foreground mt-1">Outlet, tax, and data preferences</p>

@@ -73,16 +73,16 @@ function Profile() {
 
       {/* F&B link to POS sub-module */}
       <section className="px-4 mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Link to="/app/pos" className="bg-card border border-border rounded-2xl p-4 hover:border-primary transition">
+        <button onClick={() => toast("F&B ordering coming soon", { description: "Powered by RAKTIX POS integration" })} className="bg-card border border-border rounded-2xl p-4 hover:border-primary transition text-left">
           <ChefHat className="w-5 h-5 text-primary"/>
           <div className="font-semibold text-sm mt-2">Order F&B</div>
           <div className="text-[11px] text-muted-foreground">Charge to your member account · powered by RAKTIX POS</div>
-        </Link>
-        <Link to="/app/pos" className="bg-card border border-border rounded-2xl p-4 hover:border-primary transition">
+        </button>
+        <button onClick={() => toast("Bar tab coming soon", { description: "Skip the queue with pre-orders" })} className="bg-card border border-border rounded-2xl p-4 hover:border-primary transition text-left">
           <Wine className="w-5 h-5 text-accent-foreground"/>
           <div className="font-semibold text-sm mt-2">Bar tab</div>
           <div className="text-[11px] text-muted-foreground">Pre-order at the lounge — skip the queue</div>
-        </Link>
+        </button>
       </section>
 
       {/* Payment history */}
