@@ -17,13 +17,13 @@ function CRM() {
   const tierColor = { Gold: "bg-accent text-accent-foreground", Silver: "bg-muted text-foreground", Bronze: "bg-secondary text-secondary-foreground" };
 
   return (
-    <div className="p-8 max-w-[1400px]">
-      <header className="mb-6 flex items-center justify-between">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px]">
+      <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-display font-bold flex items-center gap-2"><Users className="w-7 h-7 text-primary"/>Customer CRM</h1>
+          <h1 className="text-2xl sm:text-3xl font-display font-bold flex items-center gap-2"><Users className="w-7 h-7 text-primary"/>Customer CRM</h1>
           <p className="text-sm text-muted-foreground mt-1">{customers.length} customers · {customers.filter(c => c.tier === "Gold").length} gold-tier</p>
         </div>
-        <button onClick={() => setOpen(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary-gradient text-primary-foreground font-semibold shadow-elegant"><Plus className="w-4 h-4"/>Add Customer</button>
+        <button onClick={() => setOpen(true)} className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-primary-gradient text-primary-foreground font-semibold shadow-elegant"><Plus className="w-4 h-4"/>Add Customer</button>
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

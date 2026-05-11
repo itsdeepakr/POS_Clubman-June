@@ -28,7 +28,7 @@ function Community() {
 
   return (
     <>
-      <header className="px-5 pt-6 pb-2 sticky top-0 bg-background/95 backdrop-blur z-10">
+      <header className="px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-2 sticky top-0 bg-background/95 backdrop-blur z-10">
         <h1 className="font-display text-2xl font-bold">Community</h1>
         <div className="mt-3 flex bg-muted rounded-full p-1 text-xs font-semibold">
           {(["feed", "leaders", "badges"] as const).map((t) => (
@@ -44,7 +44,7 @@ function Community() {
       </header>
 
       {tab === "feed" && (
-        <div className="px-5 pb-4 space-y-3">
+        <div className="px-4 pb-4 space-y-3">
           {posts.map((p) => (
             <article key={p.id} className="bg-card border border-border rounded-2xl p-4">
               <header className="flex items-center gap-2">
@@ -72,7 +72,7 @@ function Community() {
       )}
 
       {tab === "leaders" && (
-        <div className="px-5 pb-4 space-y-2">
+        <div className="px-4 pb-4 space-y-2">
           {[{ name: member.name, avatar: member.avatar, points: member.points, isMe: true }, ...SEED_LEADERBOARD]
             .sort((a, b) => b.points - a.points)
             .map((u, i) => (
@@ -91,7 +91,7 @@ function Community() {
       )}
 
       {tab === "badges" && (
-        <div className="px-5 pb-4 grid grid-cols-2 gap-3">
+        <div className="px-4 pb-4 grid grid-cols-2 gap-3">
           {SEED_BADGES.map((b) => {
             const earned = member.badges.includes(b.id);
             return (
@@ -111,10 +111,11 @@ function Community() {
       {tab === "feed" && (
         <button
           onClick={() => setComposing(true)}
-          className="absolute bottom-40 right-4 z-30 w-12 h-12 rounded-full grid place-items-center bg-foreground text-background shadow-elegant"
+          className="fixed bottom-[5.75rem] left-4 z-40 h-12 min-w-12 rounded-full px-4 flex items-center justify-center gap-2 bg-foreground text-background shadow-elegant"
           aria-label="New post"
         >
           <Plus className="w-5 h-5"/>
+          <span className="text-sm font-semibold">Post</span>
         </button>
       )}
 
@@ -132,7 +133,7 @@ function Composer({ onClose, onSubmit }: { onClose: () => void; onSubmit: (p: { 
   const canPost = title.trim().length >= 4 && body.trim().length > 0 && !titleErr;
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-end justify-center" onClick={onClose}>
-      <div className="bg-background w-full max-w-md rounded-t-3xl p-5" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-background w-full max-w-md rounded-t-3xl p-5 max-h-[90dvh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-3">
           <h3 className="font-display font-bold text-lg">New post</h3>
           <button onClick={onClose} aria-label="Close" className="p-1.5 rounded hover:bg-muted"><X className="w-4 h-4"/></button>
@@ -171,7 +172,7 @@ function PostThread({ post, onClose, onReply }: { post: Post; onClose: () => voi
   const [text, setText] = useState("");
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-end justify-center" onClick={onClose}>
-      <div className="bg-background w-full max-w-md rounded-t-3xl flex flex-col max-h-[85vh]" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-background w-full max-w-md rounded-t-3xl flex flex-col max-h-[90dvh]" onClick={(e) => e.stopPropagation()}>
         <header className="p-5 border-b border-border flex items-start justify-between">
           <div className="min-w-0">
             <div className="text-[10px] font-bold uppercase tracking-wider text-primary">{post.topic}</div>

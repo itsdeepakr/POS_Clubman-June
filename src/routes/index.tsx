@@ -1,9 +1,16 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { ArrowRight, Sparkles, Zap, Shield, ChefHat, Boxes, Users, BarChart3, CreditCard, Brain, Check } from "lucide-react";
 
 export const Route = createFileRoute("/")({
-  component: Landing,
+  component: Entry,
 });
+
+function Entry() {
+  const variant = import.meta.env.VITE_APP_VARIANT;
+  if (variant === "pos") return <Navigate to="/app" replace />;
+  if (variant === "club") return <Navigate to="/club" replace />;
+  return <Landing />;
+}
 
 function Landing() {
   return (

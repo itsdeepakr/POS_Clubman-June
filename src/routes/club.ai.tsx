@@ -47,8 +47,8 @@ function AIChat() {
   };
 
   return (
-    <div className="flex flex-col h-screen md:h-[820px] bg-background">
-      <header className="px-4 py-3 border-b border-border flex items-center gap-3 shrink-0">
+    <div className="flex h-dvh flex-col bg-background">
+      <header className="px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 border-b border-border flex items-center gap-3 shrink-0">
         <button onClick={() => nav({ to: "/club" })} className="p-2 rounded-full hover:bg-muted" aria-label="Back">
           <ArrowLeft className="w-4 h-4"/>
         </button>
@@ -86,7 +86,7 @@ function AIChat() {
 
       <form
         onSubmit={(e) => { e.preventDefault(); send(input); }}
-        className="p-3 border-t border-border flex gap-2 shrink-0 bg-background"
+        className="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-border flex gap-2 shrink-0 bg-background"
       >
         <input
           value={input}

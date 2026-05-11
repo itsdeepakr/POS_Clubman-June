@@ -74,7 +74,7 @@ function AICopilot() {
   const toneBg: Record<string, string> = { primary: "bg-primary/10 text-primary", warning: "bg-warning/15 text-warning-foreground", accent: "bg-accent/15 text-accent-foreground", success: "bg-success/15 text-success" };
 
   return (
-    <div className="p-8 max-w-[1400px] space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] space-y-6">
       <header>
         <h1 className="text-3xl font-display font-bold flex items-center gap-2"><Sparkles className="w-7 h-7 text-primary"/>AI Copilot</h1>
         <p className="text-sm text-muted-foreground mt-1">Explainable insights · Editable recommendations · Traceable to your data</p>

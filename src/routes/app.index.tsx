@@ -28,13 +28,13 @@ function Dashboard() {
   const top = Object.entries(itemSales).sort((a,b) => b[1] - a[1]).slice(0, 5);
 
   return (
-    <div className="p-8 space-y-8 max-w-[1400px]">
-      <header className="flex items-end justify-between">
+    <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8 max-w-[1400px]">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm text-muted-foreground font-medium">Welcome back to RAKTIX</p>
           <h1 className="text-3xl font-display font-bold mt-1">Operations Dashboard</h1>
         </div>
-        <Link to="/app/pos" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-primary-gradient text-primary-foreground font-semibold shadow-elegant hover:opacity-95 transition">
+        <Link to="/app/pos" className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-primary-gradient text-primary-foreground font-semibold shadow-elegant hover:opacity-95 transition">
           New Order <ArrowUpRight className="w-4 h-4" />
         </Link>
       </header>

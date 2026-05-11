@@ -15,10 +15,21 @@
  */
 import type { CapacitorConfig } from "@capacitor/cli";
 
+const nativeApp = process.env.RAKTIX_NATIVE_APP;
+
+const target = nativeApp === "pos"
+  ? { appId: "in.raktix.pos", appName: "RAKTIX POS", androidPath: "android-pos" }
+  : nativeApp === "club"
+    ? { appId: "in.raktix.club", appName: "RAKTIX Club", androidPath: "android-club" }
+    : { appId: "in.raktix.app", appName: "Raktix", androidPath: "android" };
+
 const config: CapacitorConfig = {
-  appId: "in.raktix.app",
-  appName: "Raktix",
-  webDir: "dist",
+  appId: target.appId,
+  appName: target.appName,
+  webDir: "dist-mobile",
+  android: {
+    path: target.androidPath,
+  },
   server: {
     androidScheme: "https",
   },

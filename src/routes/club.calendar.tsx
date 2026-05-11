@@ -32,10 +32,10 @@ function CalendarRoute() {
 
   return (
     <>
-      <header className="px-5 pt-6 pb-3 sticky top-0 bg-background/95 backdrop-blur z-10">
+      <header className="px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3 sticky top-0 bg-background/95 backdrop-blur z-10">
         <h1 className="font-display text-2xl font-bold">Events</h1>
         <p className="text-xs text-muted-foreground">RSVP, get a QR ticket, never miss a slot.</p>
-        <div className="flex gap-2 overflow-x-auto pt-3 -mx-5 px-5 pb-1 no-scrollbar">
+        <div className="flex gap-2 overflow-x-auto pt-3 -mx-4 px-4 pb-1 no-scrollbar">
           {CATEGORIES.map((c) => (
             <button
               key={c}
@@ -48,7 +48,7 @@ function CalendarRoute() {
         </div>
       </header>
 
-      <div className="px-5 space-y-3">
+      <div className="px-4 space-y-3 pb-4">
         {list.map((e) => {
           const rsvped = myRsvps.has(e.id);
           const locked = Date.now() > e.rsvpDeadline;
@@ -86,15 +86,15 @@ function CalendarRoute() {
       </div>
 
       {active && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-end md:items-center justify-center p-0 md:p-4" onClick={() => setActiveId(null)}>
-          <div className="bg-background w-full max-w-md rounded-t-3xl md:rounded-3xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-end justify-center p-0" onClick={() => setActiveId(null)}>
+          <div className="bg-background w-full max-w-md rounded-t-3xl overflow-hidden max-h-[92dvh]" onClick={(e) => e.stopPropagation()}>
             <div className="relative h-32 bg-primary text-primary-foreground p-5 flex flex-col justify-end">
               <button onClick={() => setActiveId(null)} className="absolute top-3 right-3 p-1.5 rounded-full bg-primary-foreground/20" aria-label="Close">
                 <X className="w-4 h-4"/>
               </button>
               <div className="text-5xl">{active.emoji}</div>
             </div>
-            <div className="p-5 space-y-3">
+            <div className="p-5 space-y-3 overflow-y-auto max-h-[calc(92dvh-8rem)]">
               <div>
                 <div className="text-[10px] font-bold uppercase tracking-widest text-primary">{active.category}</div>
                 <h2 className="font-display text-xl font-bold mt-1">{active.title}</h2>

@@ -13,16 +13,15 @@ function SettingsPage() {
   const [addr, setAddr] = useState("12, MG Road, Bengaluru 560001");
   const [phone, setPhone] = useState("+91 80 4000 1000");
   const [tax, setTax] = useState(5);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   const reset = () => {
-    if (confirm("Reset all demo data (orders, menu changes, customers)?")) {
-      localStorage.removeItem("raktix-pos-v1");
-      location.reload();
-    }
+    localStorage.removeItem("raktix-pos-v1");
+    location.reload();
   };
 
   return (
-    <div className="p-8 max-w-3xl">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-3xl">
       <header className="mb-6">
         <h1 className="text-3xl font-display font-bold flex items-center gap-2"><SettingsIcon className="w-7 h-7 text-primary"/>Settings</h1>
         <p className="text-sm text-muted-foreground mt-1">Outlet, tax, and data preferences</p>
@@ -31,7 +30,7 @@ function SettingsPage() {
       <div className="bg-card border border-border rounded-xl p-6 shadow-soft space-y-4">
         <h2 className="font-display font-bold">Outlet Profile</h2>
         <Field label="Outlet Name"><input value={name} onChange={e => setName(e.target.value)} className={cls}/></Field>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label="GSTIN"><input value={gstin} onChange={e => setGstin(e.target.value)} className={cls}/></Field>
           <Field label="Phone"><input value={phone} onChange={e => setPhone(e.target.value)} className={cls}/></Field>
         </div>
@@ -43,8 +42,21 @@ function SettingsPage() {
       <div className="bg-card border border-destructive/30 rounded-xl p-6 shadow-soft mt-6">
         <h2 className="font-display font-bold text-destructive">Danger Zone</h2>
         <p className="text-sm text-muted-foreground mt-1">Resets demo orders, customers, menu changes, and inventory back to seed.</p>
-        <button onClick={reset} className="mt-4 px-5 py-2.5 rounded-md bg-destructive text-destructive-foreground font-semibold">Reset Demo Data</button>
+        <button onClick={() => setConfirmReset(true)} className="mt-4 px-5 py-2.5 rounded-md bg-destructive text-destructive-foreground font-semibold">Reset Demo Data</button>
       </div>
+
+      {confirmReset && (
+        <div className="fixed inset-0 bg-black/60 grid place-items-end sm:place-items-center z-50 p-0 sm:p-4" onClick={() => setConfirmReset(false)}>
+          <div className="bg-card rounded-t-2xl sm:rounded-2xl shadow-elegant w-full max-w-sm p-5" onClick={(e) => e.stopPropagation()}>
+            <h3 className="font-display font-bold text-lg">Reset demo data?</h3>
+            <p className="text-sm text-muted-foreground mt-1">Orders, menu changes, customers, and inventory return to seed data.</p>
+            <div className="mt-5 grid grid-cols-2 gap-2">
+              <button onClick={() => setConfirmReset(false)} className="py-2.5 rounded-md bg-muted text-sm font-semibold">Cancel</button>
+              <button onClick={reset} className="py-2.5 rounded-md bg-destructive text-destructive-foreground text-sm font-semibold">Reset</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

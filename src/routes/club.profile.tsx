@@ -32,13 +32,12 @@ function Profile() {
 
   return (
     <>
-      <header className="px-5 pt-6 pb-3">
+      <header className="px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3">
         <h1 className="font-display text-2xl font-bold">Profile</h1>
       </header>
 
       {/* Member card */}
-      <section className="mx-5 rounded-2xl bg-foreground text-background p-5 relative overflow-hidden">
-        <div className="absolute -right-10 -bottom-10 w-48 h-48 rounded-full bg-primary/40 blur-3xl" aria-hidden/>
+      <section className="mx-4 rounded-2xl bg-foreground text-background p-5 relative overflow-hidden">
         <div className="flex items-center gap-3 relative">
           <div className="w-14 h-14 rounded-2xl bg-background/10 grid place-items-center text-3xl">{member.avatar}</div>
           <div className="min-w-0 flex-1">
@@ -58,7 +57,7 @@ function Profile() {
       </section>
 
       {/* Renew CTA */}
-      <section className="px-5 mt-4">
+      <section className="px-4 mt-4">
         <button
           onClick={() => setShowPay(true)}
           className="w-full bg-primary text-primary-foreground rounded-2xl p-4 flex items-center gap-3 shadow-elegant"
@@ -73,7 +72,7 @@ function Profile() {
       </section>
 
       {/* F&B link to POS sub-module */}
-      <section className="px-5 mt-4 grid grid-cols-2 gap-3">
+      <section className="px-4 mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Link to="/app/pos" className="bg-card border border-border rounded-2xl p-4 hover:border-primary transition">
           <ChefHat className="w-5 h-5 text-primary"/>
           <div className="font-semibold text-sm mt-2">Order F&B</div>
@@ -87,7 +86,7 @@ function Profile() {
       </section>
 
       {/* Payment history */}
-      <section className="px-5 mt-6">
+      <section className="px-4 mt-6">
         <h3 className="font-display font-bold text-base mb-2">Payment history</h3>
         {payments.length === 0 ? (
           <p className="text-xs text-muted-foreground bg-muted/40 rounded-xl p-4 text-center">No payments yet. Renew to populate this list.</p>
@@ -108,7 +107,7 @@ function Profile() {
       </section>
 
       {/* Settings */}
-      <section className="px-5 mt-6">
+      <section className="px-4 mt-6">
         <h3 className="font-display font-bold text-base mb-2">Preferences</h3>
         <div className="bg-card border border-border rounded-2xl divide-y divide-border">
           <Toggle icon={prefs.dark ? <Moon className="w-4 h-4"/> : <Sun className="w-4 h-4"/>} label="Dark mode" on={prefs.dark} onChange={() => togglePref("dark")} />
@@ -117,7 +116,7 @@ function Profile() {
       </section>
 
       {/* Consents */}
-      <section className="px-5 mt-6">
+      <section className="px-4 mt-6">
         <h3 className="font-display font-bold text-base mb-2 flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-success"/> Privacy & consents</h3>
         <div className="bg-card border border-border rounded-2xl divide-y divide-border">
           <Toggle label="Location tracking (geo check-in)" on={member.consents.location} onChange={() => handleConsent("location")} />
@@ -127,7 +126,18 @@ function Profile() {
         <p className="text-[10px] text-muted-foreground mt-2">Encrypted at rest (AES-256) · TLS in transit · GDPR / CCPA / DPDP compliant.</p>
       </section>
 
-      <section className="px-5 mt-6 pb-6">
+      <section className="px-4 mt-4">
+        <Link to="/club/admin" className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 hover:border-primary transition">
+          <ShieldCheck className="w-5 h-5 text-primary shrink-0" />
+          <div className="min-w-0 flex-1">
+            <div className="font-semibold text-sm">Admin geofence setup</div>
+            <div className="text-[11px] text-muted-foreground">Set club name, location radius and check-in boundary</div>
+          </div>
+          <ArrowRight />
+        </Link>
+      </section>
+
+      <section className="px-4 mt-6 pb-6">
         <button
           onClick={() => { resetMember(); toast("Signed out — onboarding will restart"); }}
           className="w-full py-3 rounded-2xl bg-muted text-muted-foreground font-semibold text-sm flex items-center justify-center gap-2"
@@ -172,7 +182,7 @@ function PayModal({ plan, onClose, onPaid }: { plan: typeof SEED_PLANS[number]; 
   const [method, setMethod] = useState<"Card" | "UPI" | "Stripe" | "PayPal">("UPI");
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-end justify-center" onClick={onClose}>
-      <div className="bg-background w-full max-w-md rounded-t-3xl p-5" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-background w-full max-w-md rounded-t-3xl p-5 max-h-[92dvh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-2">
           <h3 className="font-display font-bold text-lg">Renew {plan.name}</h3>
           <button onClick={onClose} className="p-1.5 rounded hover:bg-muted" aria-label="Close"><X className="w-4 h-4"/></button>

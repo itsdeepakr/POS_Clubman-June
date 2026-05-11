@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
+dist-mobile
 dist-ssr
 .output
 .vinxi
@@ -19,6 +20,11 @@ dist-ssr
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars
+
+# Generated native shells / build outputs
+android/
+android-pos/
+android-club/
 
 # Editor directories and files
 .vscode/*

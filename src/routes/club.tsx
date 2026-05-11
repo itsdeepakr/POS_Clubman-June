@@ -1,7 +1,7 @@
 /**
  * Club Management mobile shell.
  *
- * - Wraps all `/club/*` routes with a phone-style frame, bottom tab bar,
+ * - Wraps all `/club/*` routes with a native mobile app shell, bottom tab bar,
  *   and a floating AI Concierge button.
  * - Gates the experience behind a one-time member onboarding wizard.
  * - The wizard, admin geofence setup, and AI screen render full-bleed
@@ -10,7 +10,7 @@
 import { createFileRoute, Link, Outlet, useLocation, useNavigate, redirect } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { ClubProvider, useClub } from "@/lib/club-store";
-import { Home, Calendar, MessageSquare, User, Sparkles, ShieldCheck } from "lucide-react";
+import { Home, Calendar, MessageSquare, User, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/club")({
   head: () => ({
@@ -52,27 +52,14 @@ function Phone() {
     loc.pathname.startsWith("/club/admin");
 
   return (
-    <div className="min-h-screen bg-muted/40">
-      {/* Phone frame for desktop preview; full-bleed on actual mobile */}
-      <div className="mx-auto max-w-md min-h-screen bg-background relative shadow-elegant md:my-6 md:rounded-[2.5rem] md:overflow-hidden md:min-h-[820px] md:border md:border-border">
-        <div className={`flex flex-col min-h-screen md:min-h-[820px] ${isImmersive ? "" : "pb-20"}`}>
+    <div className="min-h-dvh bg-background text-foreground">
+      <div className="mx-auto min-h-dvh w-full max-w-md bg-background relative lg:my-6 lg:rounded-[2rem] lg:overflow-hidden lg:border lg:border-border lg:shadow-elegant">
+        <div className={`flex flex-col min-h-dvh ${isImmersive ? "" : "pb-24"}`}>
           <Outlet />
         </div>
 
         {!isImmersive && member && <BottomTabs />}
         {!isImmersive && member && <ConciergeFab />}
-      </div>
-
-      {/* Desktop-only helper rail */}
-      <div className="hidden md:block fixed left-6 top-6 text-xs text-muted-foreground space-y-2 max-w-[220px]">
-        <div className="font-display font-bold text-foreground">RAKTIX Club</div>
-        <p>Mobile-first preview. Resize the window or use the device toggle to see the responsive layout.</p>
-        <Link to="/club/admin" className="inline-flex items-center gap-1 text-primary hover:underline">
-          <ShieldCheck className="w-3 h-3" /> Admin geofence setup
-        </Link>
-        <div className="block">
-          <Link to="/" className="text-muted-foreground hover:text-foreground">← Back to landing</Link>
-        </div>
       </div>
     </div>
   );
@@ -87,8 +74,8 @@ function BottomTabs() {
     { to: "/club/profile", label: "Profile", icon: User },
   ];
   return (
-    <nav className="absolute bottom-0 inset-x-0 bg-card/95 backdrop-blur border-t border-border z-30">
-      <div className="grid grid-cols-4">
+    <nav className="fixed bottom-0 inset-x-0 z-30 border-t border-border bg-card/95 backdrop-blur pb-[env(safe-area-inset-bottom)] lg:absolute">
+      <div className="mx-auto grid h-16 max-w-md grid-cols-4">
         {tabs.map((t) => {
           const active = t.exact ? loc.pathname === t.to : loc.pathname.startsWith(t.to);
           const Icon = t.icon;
@@ -96,17 +83,15 @@ function BottomTabs() {
             <Link
               key={t.to}
               to={t.to}
-              className={`flex flex-col items-center justify-center py-3 text-[11px] font-medium transition-colors ${active ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
+              className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${active ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
               aria-current={active ? "page" : undefined}
             >
               <Icon className="w-5 h-5" />
-              <span className="mt-0.5">{t.label}</span>
+              <span>{t.label}</span>
             </Link>
           );
         })}
       </div>
-      {/* iOS home-bar safe area mock */}
-      <div className="h-1.5 mx-auto w-32 rounded-full bg-foreground/20 my-1" />
     </nav>
   );
 }
@@ -115,7 +100,7 @@ function ConciergeFab() {
   return (
     <Link
       to="/club/ai"
-      className="absolute bottom-24 right-4 z-40 w-14 h-14 rounded-full grid place-items-center bg-primary text-primary-foreground shadow-elegant ring-4 ring-primary/20 hover:scale-105 transition-transform"
+      className="fixed bottom-[5.75rem] right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-elegant ring-4 ring-primary/20 transition-transform hover:scale-105 lg:absolute"
       aria-label="Open AI concierge"
     >
       <Sparkles className="w-6 h-6" />

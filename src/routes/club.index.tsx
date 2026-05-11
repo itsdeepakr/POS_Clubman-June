@@ -10,7 +10,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useClub } from "@/lib/club-store";
 import { haversineM, relTime, untilTime, SEED_LEADERBOARD } from "@/lib/club-data";
-import { MapPin, CheckCircle2, Sparkles, Trophy, Users, ArrowRight, Bell } from "lucide-react";
+import { MapPin, CheckCircle2, Sparkles, Trophy, Users, ArrowRight, Bell, QrCode, CalendarDays, MessageCircle, CreditCard } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/club/")({
@@ -82,31 +82,19 @@ function ClubHome() {
 
   return (
     <>
-      {/* Status bar mock */}
-      <div className="flex items-center justify-between px-5 pt-4 text-[11px] font-medium text-muted-foreground">
-        <span>9:41</span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-1 h-1 rounded-full bg-foreground"/>
-          <span className="w-1 h-1 rounded-full bg-foreground"/>
-          <span className="w-1 h-1 rounded-full bg-foreground"/>
-          5G
-        </span>
-      </div>
-
-      <header className="px-5 pt-3 pb-2 flex items-center justify-between">
+      <header className="px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3 flex items-center justify-between">
         <div>
           <p className="text-xs text-muted-foreground">Good morning,</p>
-          <h1 className="font-display text-xl font-bold leading-tight">{member.name.split(" ")[0]} <span className="text-2xl">{member.avatar}</span></h1>
+          <h1 className="font-display text-2xl font-bold leading-tight">{member.name.split(" ")[0]} <span className="text-2xl">{member.avatar}</span></h1>
         </div>
-        <button className="relative w-10 h-10 rounded-full bg-muted grid place-items-center" aria-label="Notifications">
+        <button className="relative w-11 h-11 rounded-full bg-muted grid place-items-center" aria-label="Notifications">
           <Bell className="w-4 h-4" />
           <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary"/>
         </button>
       </header>
 
       {/* Geo Check-in card */}
-      <section className="mx-5 mt-2 rounded-2xl bg-primary text-primary-foreground p-5 shadow-elegant relative overflow-hidden">
-        <div className="absolute -right-8 -top-8 w-40 h-40 rounded-full bg-primary-foreground/10 blur-2xl" aria-hidden />
+      <section className="mx-4 mt-1 rounded-2xl bg-primary text-primary-foreground p-5 shadow-elegant relative overflow-hidden">
         <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest opacity-90">
           <MapPin className="w-3 h-3" /> Auto Check-In
         </div>
@@ -122,22 +110,29 @@ function ClubHome() {
           <button
             onClick={handleCheckIn}
             disabled={checking}
-            className="mt-4 inline-flex items-center gap-2 bg-primary-foreground text-primary font-semibold rounded-full px-4 py-2 text-sm hover:opacity-95 disabled:opacity-60"
+            className="mt-4 inline-flex min-h-11 items-center gap-2 bg-primary-foreground text-primary font-semibold rounded-full px-4 py-2 text-sm hover:opacity-95 disabled:opacity-60"
           >
             {checking ? "Locating…" : "Check me in"} <ArrowRight className="w-3.5 h-3.5" />
           </button>
         )}
       </section>
 
+      <section className="mx-4 mt-4 grid grid-cols-4 gap-2">
+        <QuickAction to="/club/profile" icon={<QrCode className="w-4 h-4" />} label="Pass" />
+        <QuickAction to="/club/calendar" icon={<CalendarDays className="w-4 h-4" />} label="Events" />
+        <QuickAction to="/club/community" icon={<MessageCircle className="w-4 h-4" />} label="Forum" />
+        <QuickAction to="/club/profile" icon={<CreditCard className="w-4 h-4" />} label="Renew" />
+      </section>
+
       {/* Streak / points strip */}
-      <section className="mx-5 mt-4 grid grid-cols-3 gap-3">
+      <section className="mx-4 mt-4 grid grid-cols-3 gap-2">
         <Stat label="Points" value={member.points.toLocaleString("en-IN")} icon={<Sparkles className="w-3.5 h-3.5"/>} />
         <Stat label="Badges" value={String(member.badges.length)} icon={<Trophy className="w-3.5 h-3.5"/>} />
         <Stat label="Rank" value={`#${SEED_LEADERBOARD.length + 1}`} icon={<Users className="w-3.5 h-3.5"/>} />
       </section>
 
       {/* Upcoming events */}
-      <section className="px-5 mt-6">
+      <section className="px-4 mt-6">
         <div className="flex items-center justify-between mb-2">
           <h3 className="font-display font-bold text-base">Upcoming for you</h3>
           <Link to="/club/calendar" className="text-xs font-semibold text-primary">See all</Link>
@@ -157,7 +152,7 @@ function ClubHome() {
       </section>
 
       {/* Newsfeed */}
-      <section className="px-5 mt-6">
+      <section className="px-4 mt-6">
         <h3 className="font-display font-bold text-base mb-2">From the club</h3>
         <div className="space-y-2.5">
           {newsfeed.map((n) => n.kind === "post" ? (
@@ -182,15 +177,24 @@ function ClubHome() {
         </div>
       </section>
 
-      <div className="h-6"/>
+      <div className="h-4"/>
     </>
+  );
+}
+
+function QuickAction({ to, icon, label }: { to: "/club/profile" | "/club/calendar" | "/club/community"; icon: React.ReactNode; label: string }) {
+  return (
+    <Link to={to} className="min-h-16 rounded-xl border border-border bg-card p-2 text-center shadow-sm flex flex-col items-center justify-center gap-1 text-xs font-semibold">
+      <span className="text-primary">{icon}</span>
+      <span className="truncate max-w-full">{label}</span>
+    </Link>
   );
 }
 
 function Stat({ label, value, icon }: { label: string; value: string; icon: React.ReactNode }) {
   return (
-    <div className="bg-card border border-border rounded-xl p-3">
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground flex items-center gap-1">{icon}{label}</div>
+    <div className="bg-card border border-border rounded-xl p-3 min-w-0">
+      <div className="text-[10px] uppercase tracking-wider text-muted-foreground flex items-center gap-1 truncate">{icon}{label}</div>
       <div className="font-display font-bold text-lg mt-0.5">{value}</div>
     </div>
   );

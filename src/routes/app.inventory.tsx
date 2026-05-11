@@ -16,10 +16,10 @@ function Inventory() {
   const low = inventory.filter(i => i.stock <= i.reorder);
 
   return (
-    <div className="p-8 max-w-[1400px]">
-      <header className="mb-6 flex items-center justify-between">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px]">
+      <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-display font-bold flex items-center gap-2"><Boxes className="w-7 h-7 text-primary"/>Inventory</h1>
+          <h1 className="text-2xl sm:text-3xl font-display font-bold flex items-center gap-2"><Boxes className="w-7 h-7 text-primary"/>Inventory</h1>
           <p className="text-sm text-muted-foreground mt-1">Stock value: <b>{inr(Math.round(totalValue))}</b> · {low.length} low</p>
         </div>
       </header>
@@ -34,8 +34,8 @@ function Inventory() {
         </div>
       )}
 
-      <div className="bg-card border border-border rounded-xl overflow-hidden shadow-soft">
-        <table className="w-full text-sm">
+      <div className="bg-card border border-border rounded-xl overflow-x-auto shadow-soft">
+        <table className="w-full min-w-[720px] text-sm">
           <thead className="bg-muted text-xs uppercase tracking-wider text-muted-foreground">
             <tr>
               <th className="text-left px-4 py-3">Item</th>

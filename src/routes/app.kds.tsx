@@ -14,10 +14,10 @@ function KDS() {
   const live = orders.filter(o => o.status === "kitchen" || o.status === "ready");
 
   return (
-    <div className="p-8">
-      <header className="mb-6 flex items-center justify-between">
+    <div className="p-4 sm:p-6 lg:p-8">
+      <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-display font-bold flex items-center gap-2"><ChefHat className="w-7 h-7 text-primary"/>Kitchen Display</h1>
+          <h1 className="text-2xl sm:text-3xl font-display font-bold flex items-center gap-2"><ChefHat className="w-7 h-7 text-primary"/>Kitchen Display</h1>
           <p className="text-sm text-muted-foreground mt-1">Live order board · Tap card to advance status</p>
         </div>
         <div className="flex items-center gap-3 text-xs">

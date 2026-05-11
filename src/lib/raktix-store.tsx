@@ -1,8 +1,9 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   SEED_MENU, SEED_INVENTORY, SEED_CUSTOMERS,
   type MenuItem, type Order, type OrderItem, type InventoryItem, type Customer,
 } from "./raktix-data";
+import { isFirebaseConfigured, saveFirebaseState, syncFirebaseState } from "./firebase";
 
 type State = {
   menu: MenuItem[];
@@ -58,9 +59,41 @@ function seedState(): State {
 
 export function RaktixProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>(() => load());
+  const firebaseReady = useRef(!isFirebaseConfigured());
+
+  useEffect(() => {
+    let cancelled = false;
+    let cleanup: (() => void) | null = null;
+
+    void syncFirebaseState<State>(
+      "pos",
+      state,
+      (remote) => {
+        if (cancelled) return;
+        setState(remote);
+        try { localStorage.setItem(KEY, JSON.stringify(remote)); } catch {}
+      },
+      () => {
+        firebaseReady.current = true;
+      },
+      (error) => console.warn("POS Firebase sync failed; using localStorage fallback.", error),
+    ).then((unsubscribe) => {
+      cleanup = unsubscribe;
+    });
+
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
+  }, []);
 
   useEffect(() => {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+    if (firebaseReady.current) {
+      void saveFirebaseState("pos", state).catch((error) => {
+        console.warn("POS Firebase save failed; localStorage copy is still available.", error);
+      });
+    }
   }, [state]);
 
   const value = useMemo<Ctx>(() => {

@@ -35,39 +35,39 @@ function POS() {
   const billingTotals = billing ? orderTotals(billing, menu) : null;
 
   return (
-    <div className="flex h-screen">
+    <div className="flex min-h-[calc(100vh-3.5rem)] flex-col lg:h-screen lg:flex-row">
       {/* Left: menu */}
       <div className="flex-1 flex flex-col min-w-0">
-        <div className="p-6 border-b border-border bg-card/50">
-          <div className="flex items-center justify-between mb-4">
+        <div className="p-4 sm:p-6 border-b border-border bg-card/50">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
             <div>
-              <h1 className="text-2xl font-display font-bold">POS Billing</h1>
+              <h1 className="text-xl sm:text-2xl font-display font-bold">POS Billing</h1>
               <p className="text-xs text-muted-foreground">3-click ordering · Tap items to add</p>
             </div>
-            <div className="relative w-72">
+            <div className="relative w-full sm:w-72">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/>
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search menu…"
                 className="w-full pl-9 pr-3 py-2 rounded-md bg-background border border-input text-sm focus:outline-none focus:ring-2 focus:ring-ring"/>
             </div>
           </div>
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
             {(["All", ...CATEGORIES] as const).map(c => (
               <button key={c} onClick={() => setCat(c as Category | "All")}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition ${cat === c ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/70"}`}>
+                className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${cat === c ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/70"}`}>
                 {c}
               </button>
             ))}
-            <label className="ml-auto flex items-center gap-2 text-xs font-medium cursor-pointer">
+            <label className="shrink-0 sm:ml-auto flex items-center gap-2 text-xs font-medium cursor-pointer rounded-full bg-muted px-3 py-1.5">
               <input type="checkbox" checked={vegOnly} onChange={(e) => setVegOnly(e.target.checked)} className="accent-success"/> Veg only
             </label>
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3">
             {filtered.map(m => (
               <button key={m.id} onClick={() => addToCart(m.id)}
-                className="group bg-card border border-border rounded-xl p-4 text-left hover:border-primary hover:shadow-elegant transition-all">
+                className="group bg-card border border-border rounded-xl p-3 sm:p-4 text-left hover:border-primary hover:shadow-elegant transition-all min-h-32">
                 <div className="flex items-start justify-between">
                   <div className="text-3xl">{m.emoji}</div>
                   <span className={`w-3 h-3 rounded-sm border-2 ${m.veg ? "border-success" : "border-destructive"}`}>
@@ -87,8 +87,12 @@ function POS() {
       </div>
 
       {/* Right: cart */}
-      <aside className="w-[400px] shrink-0 border-l border-border bg-card flex flex-col">
-        <div className="p-5 border-b border-border space-y-3">
+      <aside className="w-full shrink-0 border-t border-border bg-card flex flex-col lg:w-[400px] lg:border-l lg:border-t-0">
+        <div className="p-4 sm:p-5 border-b border-border space-y-3">
+          <div className="flex items-center justify-between lg:hidden">
+            <h2 className="font-display font-bold">Current Cart</h2>
+            <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary">{cart.items.length} item{cart.items.length === 1 ? "" : "s"}</span>
+          </div>
           <div className="flex items-center gap-2">
             {(["Dine-in", "Takeaway", "Delivery"] as const).map(t => (
               <button key={t} onClick={() => setCartType(t)}
@@ -106,8 +110,8 @@ function POS() {
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-2">
-          {cart.items.length === 0 && <p className="text-sm text-muted-foreground text-center py-12">Cart is empty.<br/>Tap menu items to add.</p>}
+        <div className="max-h-[40vh] overflow-y-auto p-4 sm:p-5 space-y-2 lg:max-h-none lg:flex-1">
+          {cart.items.length === 0 && <p className="text-sm text-muted-foreground text-center py-8 lg:py-12">Cart is empty.<br/>Tap menu items to add.</p>}
           {cart.items.map(it => {
             const m = menu.find(x => x.id === it.itemId)!;
             return (
@@ -127,7 +131,7 @@ function POS() {
           })}
         </div>
 
-        <div className="p-5 border-t border-border space-y-3">
+        <div className="p-4 sm:p-5 border-t border-border space-y-3 sticky bottom-16 bg-card lg:static">
           <div className="space-y-1 text-sm">
             <div className="flex justify-between text-muted-foreground"><span>Subtotal</span><span>{inr(totals.sub)}</span></div>
             <div className="flex justify-between text-muted-foreground"><span>GST (5%)</span><span>{inr(totals.tax)}</span></div>
@@ -144,8 +148,8 @@ function POS() {
       <ActiveOrders onBill={(id) => setBillingOrderId(id)} />
 
       {billing && billingTotals && (
-        <div className="fixed inset-0 bg-black/60 grid place-items-center z-50 p-4" onClick={() => setBillingOrderId(null)}>
-          <div className="bg-card rounded-2xl shadow-elegant max-w-md w-full" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 bg-black/60 grid place-items-end sm:place-items-center z-50 p-0 sm:p-4" onClick={() => setBillingOrderId(null)}>
+          <div className="bg-card rounded-t-2xl sm:rounded-2xl shadow-elegant max-w-md w-full max-h-[90vh] overflow-hidden" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-5 border-b border-border">
               <div>
                 <h3 className="font-display font-bold text-lg">Bill — {billing.table}</h3>
@@ -153,7 +157,7 @@ function POS() {
               </div>
               <button onClick={() => setBillingOrderId(null)} className="p-1 rounded hover:bg-muted"><X className="w-4 h-4"/></button>
             </div>
-            <div className="p-5 space-y-1 max-h-72 overflow-y-auto">
+            <div className="p-5 space-y-1 max-h-[38vh] sm:max-h-72 overflow-y-auto">
               {billing.items.map(it => {
                 const m = menu.find(x => x.id === it.itemId)!;
                 return <div key={it.itemId} className="flex justify-between text-sm py-1"><span>{m.emoji} {m.name} × {it.qty}</span><span className="font-medium">{inr(m.price * it.qty)}</span></div>;
@@ -184,7 +188,7 @@ function ActiveOrders({ onBill }: { onBill: (id: string) => void }) {
   const live = orders.filter(o => o.status === "kitchen" || o.status === "ready" || o.status === "served");
   if (live.length === 0) return null;
   return (
-    <div className="fixed bottom-0 left-64 right-[400px] bg-sidebar text-sidebar-foreground border-t border-sidebar-border p-3 overflow-x-auto">
+    <div className="bg-sidebar text-sidebar-foreground border-t border-sidebar-border p-3 overflow-x-auto lg:fixed lg:bottom-0 lg:left-64 lg:right-[400px]">
       <div className="flex items-center gap-2">
         <span className="text-xs font-bold uppercase tracking-wider text-sidebar-foreground/70 px-2 shrink-0">Active</span>
         {live.map(o => {

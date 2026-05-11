@@ -1,15 +1,15 @@
 /**
  * Centralised state for the RAKTIX Club Management module.
  *
- * Persists to localStorage so that demo flows (onboarding → check-in →
- * RSVP → forum → AI concierge) survive a refresh, mirroring the existing
- * RAKTIX POS pattern.
+ * Persists to Firebase when configured, with localStorage as an offline/demo
+ * fallback so member flows survive a refresh.
  */
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   SEED_EVENTS, SEED_POSTS, SEED_PLANS, SEED_BADGES, SEED_LEADERBOARD, SEED_ACHIEVEMENTS, DEFAULT_GEOFENCE,
   type Member, type Event, type Rsvp, type Post, type Payment, type Geofence, type CheckIn, type Achievement,
 } from "./club-data";
+import { isFirebaseConfigured, saveFirebaseState, syncFirebaseState } from "./firebase";
 
 type ChatMsg = { id: string; role: "user" | "ai"; text: string; at: number };
 
@@ -84,12 +84,46 @@ function load(): ClubState {
 
 export function ClubProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<ClubState>(() => load());
+  const firebaseReady = useRef(!isFirebaseConfigured());
+
+  useEffect(() => {
+    let cancelled = false;
+    let cleanup: (() => void) | null = null;
+
+    void syncFirebaseState<ClubState>(
+      "club",
+      state,
+      (remote) => {
+        if (cancelled) return;
+        setState({ ...bootstrap(), ...remote, prefs: { ...bootstrap().prefs, ...(remote.prefs ?? {}) } });
+        try {
+          localStorage.setItem(KEY, JSON.stringify(remote));
+        } catch {}
+      },
+      () => {
+        firebaseReady.current = true;
+      },
+      (error) => console.warn("Club Firebase sync failed; using localStorage fallback.", error),
+    ).then((unsubscribe) => {
+      cleanup = unsubscribe;
+    });
+
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
+  }, []);
 
   useEffect(() => {
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
     } catch {
       // localStorage may be full / disabled; non-fatal
+    }
+    if (firebaseReady.current) {
+      void saveFirebaseState("club", state).catch((error) => {
+        console.warn("Club Firebase save failed; localStorage copy is still available.", error);
+      });
     }
   }, [state]);
 
