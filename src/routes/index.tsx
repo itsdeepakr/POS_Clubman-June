@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { ArrowRight, Sparkles, Zap, Shield, ChefHat, Boxes, Users, BarChart3, CreditCard, Brain, Check } from "lucide-react";
+import { ArrowRight, Sparkles, Zap, Shield, ChefHat, Boxes, Users, BarChart3, CreditCard, Brain, Check, ShoppingCart, Trophy } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   component: Entry,
@@ -9,7 +9,43 @@ function Entry() {
   const variant = import.meta.env.VITE_APP_VARIANT;
   if (variant === "pos") return <Navigate to="/app" replace />;
   if (variant === "club") return <Navigate to="/club" replace />;
+  // Combined mode — detect mobile to show app chooser vs desktop landing
+  const isMobile = typeof window !== "undefined" && (window.innerWidth < 768 || /Android|iPhone|iPad/i.test(navigator.userAgent));
+  if (isMobile) return <AppChooser />;
   return <Landing />;
+}
+
+function AppChooser() {
+  return (
+    <div className="min-h-dvh bg-background text-foreground flex flex-col items-center justify-center p-6">
+      <div className="w-16 h-16 rounded-2xl bg-primary-gradient grid place-items-center font-display font-bold text-2xl text-primary-foreground mb-4 shadow-elegant">R</div>
+      <h1 className="font-display text-3xl font-bold">RAKTIX</h1>
+      <p className="text-sm text-muted-foreground mt-1 mb-8">Choose your workspace</p>
+      <div className="w-full max-w-xs space-y-3">
+        <Link to="/app" className="flex items-center gap-4 w-full p-5 rounded-2xl border-2 border-border bg-card hover:border-primary transition active:scale-[0.98] shadow-soft">
+          <div className="w-12 h-12 rounded-xl bg-primary/15 grid place-items-center shrink-0">
+            <ShoppingCart className="w-6 h-6 text-primary" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="font-display font-bold text-lg">POS Billing</div>
+            <div className="text-xs text-muted-foreground mt-0.5">Orders, KDS, menu, inventory, CRM, reports</div>
+          </div>
+          <ArrowRight className="w-5 h-5 text-muted-foreground shrink-0" />
+        </Link>
+        <Link to="/club" className="flex items-center gap-4 w-full p-5 rounded-2xl border-2 border-border bg-card hover:border-primary transition active:scale-[0.98] shadow-soft">
+          <div className="w-12 h-12 rounded-xl bg-accent/15 grid place-items-center shrink-0">
+            <Trophy className="w-6 h-6 text-accent-foreground" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="font-display font-bold text-lg">Club Management</div>
+            <div className="text-xs text-muted-foreground mt-0.5">Members, events, check-in, community, AI</div>
+          </div>
+          <ArrowRight className="w-5 h-5 text-muted-foreground shrink-0" />
+        </Link>
+      </div>
+      <p className="text-[10px] text-muted-foreground mt-8">Demo mode · All data stored on-device</p>
+    </div>
+  );
 }
 
 function Landing() {

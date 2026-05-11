@@ -27,11 +27,12 @@ const config: CapacitorConfig = {
   appId: target.appId,
   appName: target.appName,
   webDir: "dist-mobile",
-  android: {
-    path: target.androidPath,
-  },
   server: {
     androidScheme: "https",
+  },
+  android: {
+    path: target.androidPath,
+    webContentsDebuggingEnabled: true,
   },
   ios: {
     contentInset: "always",
@@ -50,6 +51,10 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchAutoHide: true,
       backgroundColor: "#7a1d2e",
+    },
+    Keyboard: {
+      resize: "body",
+      resizeOnFullScreen: true,
     },
   },
 };

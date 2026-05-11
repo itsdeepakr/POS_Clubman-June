@@ -155,6 +155,10 @@ function AppLayout() {
                   <Trophy className="w-4 h-4 text-primary" />
                   Club Management
                 </Link>
+                <Link to="/" onClick={() => setMenuOpen(false)} className="col-span-2 flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm font-semibold text-primary">
+                  <LayoutDashboard className="w-4 h-4" />
+                  Switch App
+                </Link>
               </div>
             </div>
           </div>
