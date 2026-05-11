@@ -1,201 +1,127 @@
 /**
- * Club Home — personalised feed + frictionless geo-fenced check-in.
- *
- * The check-in card requests browser geolocation (foreground) and uses
- * Haversine distance against the admin-set geofence radius. When real
- * GPS coords aren't configured (demo mode), we simulate a successful
- * check-in so the flow remains testable in the editor preview.
+ * Club Dashboard — owner's home screen.
+ * Shows today's bookings, revenue stats, facility utilisation, quick actions.
  */
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
 import { useClub } from "@/lib/club-store";
-import { haversineM, relTime, untilTime, SEED_LEADERBOARD } from "@/lib/club-data";
-import { MapPin, CheckCircle2, Sparkles, Trophy, Users, ArrowRight, Bell, QrCode, CalendarDays, MessageCircle, CreditCard } from "lucide-react";
-import { toast } from "sonner";
+import { inr, isToday, formatDate } from "@/lib/club-data";
+import { CalendarDays, Users, IndianRupee, TrendingUp, Plus, ArrowRight } from "lucide-react";
 
 export const Route = createFileRoute("/club/")({
-  component: ClubHome,
+  component: ClubDashboard,
 });
 
-function ClubHome() {
-  const { member, events, posts, achievements, geofence, recordCheckIn, checkins } = useClub();
+function ClubDashboard() {
+  const { owner, bookings, facilities, members } = useClub();
+  if (!owner) return null;
 
-  const [checking, setChecking] = useState(false);
-  const todayCheckin = checkins.find(
-    (c) => member && c.memberId === member.id && new Date(c.at).toDateString() === new Date().toDateString(),
-  );
-
-  if (!member) return null; // gated by parent
-
-  const upcoming = [...events].sort((a, b) => a.startsAt - b.startsAt).slice(0, 2);
-  const newsfeed = [
-    ...posts.slice(0, 2).map((p) => ({ kind: "post" as const, item: p })),
-    ...achievements.map((a) => ({ kind: "ach" as const, item: a })),
-  ].sort((a, b) => b.item.at - a.item.at);
-
-  const handleCheckIn = async () => {
-    setChecking(true);
-    try {
-      // If no real coords are configured, fall through to demo mode.
-      if (!geofence.lat || !geofence.lng) {
-        recordCheckIn("geo");
-        toast.success(`You're checked in at ${geofence.clubName}`, {
-          description: "Demo geofence (no real coords configured). +25 pts",
-        });
-        return;
-      }
-
-      if (!("geolocation" in navigator)) {
-        toast.error("Geolocation isn't available on this device.");
-        return;
-      }
-
-      const pos = await new Promise<GeolocationPosition>((resolve, reject) =>
-        navigator.geolocation.getCurrentPosition(resolve, reject, {
-          enableHighAccuracy: true, timeout: 10000, maximumAge: 60000,
-        }),
-      );
-
-      const dist = haversineM(
-        { lat: pos.coords.latitude, lng: pos.coords.longitude },
-        { lat: geofence.lat!, lng: geofence.lng! },
-      );
-
-      if (dist <= geofence.radiusMeters) {
-        recordCheckIn("geo");
-        toast.success(`Welcome back, ${member.name.split(" ")[0]}! +25 pts`, {
-          description: `Auto check-in (${Math.round(dist)} m from clubhouse)`,
-        });
-      } else {
-        toast.error("You're outside the club geofence", {
-          description: `~${Math.round(dist)} m away. Use the QR pass at the front desk.`,
-        });
-      }
-    } catch (err) {
-      toast.error("Couldn't read your location", {
-        description: err instanceof GeolocationPositionError ? "Permission denied or unavailable. Use QR fallback." : "Try again or use the QR pass.",
-      });
-    } finally {
-      setChecking(false);
-    }
-  };
+  const today = new Date().toISOString().slice(0, 10);
+  const todayBookings = bookings.filter((b) => b.date === today && b.status !== "cancelled");
+  const todayRevenue = todayBookings.reduce((s, b) => s + b.amount, 0);
+  const totalRevenue = bookings.filter((b) => b.status !== "cancelled").reduce((s, b) => s + b.amount, 0);
+  const activeMembers = members.filter((m) => m.active).length;
+  const pendingDues = members.reduce((s, m) => s + m.dues, 0);
+  const upcomingBookings = bookings
+    .filter((b) => b.date >= today && b.status === "confirmed")
+    .sort((a, b) => a.date.localeCompare(b.date) || a.timeSlot.localeCompare(b.timeSlot))
+    .slice(0, 5);
 
   return (
     <>
-      <header className="px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3 flex items-center justify-between">
-        <div>
-          <p className="text-xs text-muted-foreground">Good morning,</p>
-          <h1 className="font-display text-2xl font-bold leading-tight">{member.name.split(" ")[0]} <span className="text-2xl">{member.avatar}</span></h1>
-        </div>
-        <button className="relative w-11 h-11 rounded-full bg-muted grid place-items-center" aria-label="Notifications">
-          <Bell className="w-4 h-4" />
-          <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary"/>
-        </button>
+      <header className="px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3">
+        <p className="text-xs text-muted-foreground">Welcome back,</p>
+        <h1 className="font-display text-2xl font-bold leading-tight">{owner.name.split(" ")[0]}</h1>
+        <p className="text-xs text-muted-foreground mt-0.5">{owner.clubName}</p>
       </header>
 
-      {/* Geo Check-in card */}
-      <section className="mx-4 mt-1 rounded-2xl bg-primary text-primary-foreground p-5 shadow-elegant relative overflow-hidden">
-        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest opacity-90">
-          <MapPin className="w-3 h-3" /> Auto Check-In
-        </div>
-        <h2 className="mt-2 font-display text-xl font-bold leading-snug">{geofence.clubName}</h2>
-        <p className="text-sm opacity-90 mt-1">{geofence.tagline}</p>
+      {/* Stats Grid */}
+      <section className="mx-4 grid grid-cols-2 gap-2">
+        <StatCard icon={<IndianRupee className="w-4 h-4"/>} label="Today Revenue" value={inr(todayRevenue)} accent />
+        <StatCard icon={<CalendarDays className="w-4 h-4"/>} label="Today Bookings" value={String(todayBookings.length)} />
+        <StatCard icon={<Users className="w-4 h-4"/>} label="Active Members" value={String(activeMembers)} />
+        <StatCard icon={<TrendingUp className="w-4 h-4"/>} label="Total Revenue" value={inr(totalRevenue)} />
+      </section>
 
-        {todayCheckin ? (
-          <div className="mt-4 inline-flex items-center gap-2 bg-primary-foreground/15 backdrop-blur rounded-full px-3 py-1.5 text-xs font-semibold">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            Checked in {relTime(todayCheckin.at)} · via {todayCheckin.via}
+      {/* Pending Dues Alert */}
+      {pendingDues > 0 && (
+        <section className="mx-4 mt-3">
+          <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 flex items-center gap-2">
+            <IndianRupee className="w-4 h-4 text-amber-600 shrink-0"/>
+            <p className="text-sm"><span className="font-semibold">{inr(pendingDues)}</span> in pending member dues</p>
           </div>
-        ) : (
-          <button
-            onClick={handleCheckIn}
-            disabled={checking}
-            className="mt-4 inline-flex min-h-11 items-center gap-2 bg-primary-foreground text-primary font-semibold rounded-full px-4 py-2 text-sm hover:opacity-95 disabled:opacity-60"
-          >
-            {checking ? "Locating…" : "Check me in"} <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        )}
+        </section>
+      )}
+
+      {/* Quick Actions */}
+      <section className="mx-4 mt-4 grid grid-cols-2 gap-2">
+        <Link to="/club/calendar" className="bg-primary text-primary-foreground rounded-xl p-3 flex items-center gap-2 active:scale-[0.98] transition">
+          <Plus className="w-4 h-4"/>
+          <span className="text-sm font-semibold">New Booking</span>
+        </Link>
+        <Link to="/club/community" className="bg-card border border-border rounded-xl p-3 flex items-center gap-2 active:scale-[0.98] transition">
+          <Users className="w-4 h-4 text-primary"/>
+          <span className="text-sm font-semibold">Add Member</span>
+        </Link>
       </section>
 
-      <section className="mx-4 mt-4 grid grid-cols-4 gap-2">
-        <QuickAction to="/club/profile" icon={<QrCode className="w-4 h-4" />} label="Pass" />
-        <QuickAction to="/club/calendar" icon={<CalendarDays className="w-4 h-4" />} label="Events" />
-        <QuickAction to="/club/community" icon={<MessageCircle className="w-4 h-4" />} label="Forum" />
-        <QuickAction to="/club/profile" icon={<CreditCard className="w-4 h-4" />} label="Renew" />
+      {/* Facility Overview */}
+      <section className="px-4 mt-5">
+        <h3 className="font-display font-bold text-base mb-2">Facilities</h3>
+        <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar -mx-4 px-4">
+          {facilities.filter((f) => f.active).map((f) => {
+            const fBookings = todayBookings.filter((b) => b.facilityId === f.id);
+            return (
+              <div key={f.id} className="shrink-0 w-28 bg-card border border-border rounded-xl p-3 text-center">
+                <div className="text-2xl">{f.emoji}</div>
+                <div className="text-xs font-semibold mt-1 truncate">{f.name}</div>
+                <div className="text-[10px] text-muted-foreground">{fBookings.length} today</div>
+                <div className="text-[10px] font-semibold text-primary mt-0.5">{inr(f.rate)}/{f.slotUnit}</div>
+              </div>
+            );
+          })}
+        </div>
       </section>
 
-      {/* Streak / points strip */}
-      <section className="mx-4 mt-4 grid grid-cols-3 gap-2">
-        <Stat label="Points" value={member.points.toLocaleString("en-IN")} icon={<Sparkles className="w-3.5 h-3.5"/>} />
-        <Stat label="Badges" value={String(member.badges.length)} icon={<Trophy className="w-3.5 h-3.5"/>} />
-        <Stat label="Rank" value={`#${SEED_LEADERBOARD.length + 1}`} icon={<Users className="w-3.5 h-3.5"/>} />
-      </section>
-
-      {/* Upcoming events */}
-      <section className="px-4 mt-6">
+      {/* Upcoming Bookings */}
+      <section className="px-4 mt-5 pb-4">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="font-display font-bold text-base">Upcoming for you</h3>
+          <h3 className="font-display font-bold text-base">Upcoming Bookings</h3>
           <Link to="/club/calendar" className="text-xs font-semibold text-primary">See all</Link>
         </div>
-        <div className="space-y-2.5">
-          {upcoming.map((e) => (
-            <Link key={e.id} to="/club/calendar" className="flex items-center gap-3 bg-card border border-border rounded-xl p-3 hover:border-primary transition">
-              <div className="w-12 h-12 rounded-lg bg-muted grid place-items-center text-2xl shrink-0">{e.emoji}</div>
-              <div className="min-w-0 flex-1">
-                <div className="font-semibold text-sm truncate">{e.title}</div>
-                <div className="text-xs text-muted-foreground">{e.location} · {untilTime(e.startsAt)}</div>
+        <div className="space-y-2">
+          {upcomingBookings.map((b) => {
+            const fac = facilities.find((f) => f.id === b.facilityId);
+            return (
+              <div key={b.id} className="bg-card border border-border rounded-xl p-3 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-muted grid place-items-center text-xl shrink-0">{fac?.emoji ?? "📋"}</div>
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold text-sm truncate">{b.guestName}</div>
+                  <div className="text-xs text-muted-foreground">{fac?.name} · {b.timeSlot}</div>
+                  <div className="text-[10px] text-muted-foreground">{isToday(b.date) ? "Today" : formatDate(b.date)}</div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="text-sm font-bold text-primary">{inr(b.amount)}</div>
+                </div>
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-primary">{e.category}</span>
-            </Link>
-          ))}
+            );
+          })}
+          {upcomingBookings.length === 0 && (
+            <p className="text-center text-muted-foreground text-sm py-8">No upcoming bookings</p>
+          )}
         </div>
       </section>
-
-      {/* Newsfeed */}
-      <section className="px-4 mt-6">
-        <h3 className="font-display font-bold text-base mb-2">From the club</h3>
-        <div className="space-y-2.5">
-          {newsfeed.map((n) => n.kind === "post" ? (
-            <Link key={"p-" + n.item.id} to="/club/community" className="block bg-card border border-border rounded-xl p-3 hover:border-primary transition">
-              <div className="flex items-center gap-2">
-                <span className="text-lg">{n.item.authorAvatar}</span>
-                <span className="text-xs font-semibold">{n.item.authorName}</span>
-                <span className="text-[10px] text-muted-foreground ml-auto">{relTime(n.item.at)}</span>
-              </div>
-              <div className="mt-1 text-sm font-semibold">{n.item.title}</div>
-              <div className="text-xs text-muted-foreground line-clamp-2">{n.item.body}</div>
-            </Link>
-          ) : (
-            <div key={"a-" + n.item.id} className="bg-accent/15 border border-accent/30 rounded-xl p-3">
-              <div className="flex items-center gap-2 text-sm">
-                <span className="text-xl">{n.item.emoji}</span>
-                <span>{n.item.text}</span>
-                <span className="text-[10px] text-muted-foreground ml-auto">{relTime(n.item.at)}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <div className="h-4"/>
     </>
   );
 }
 
-function QuickAction({ to, icon, label }: { to: "/club/profile" | "/club/calendar" | "/club/community"; icon: React.ReactNode; label: string }) {
+function StatCard({ icon, label, value, accent }: { icon: React.ReactNode; label: string; value: string; accent?: boolean }) {
   return (
-    <Link to={to} className="min-h-16 rounded-xl border border-border bg-card p-2 text-center shadow-sm flex flex-col items-center justify-center gap-1 text-xs font-semibold">
-      <span className="text-primary">{icon}</span>
-      <span className="truncate max-w-full">{label}</span>
-    </Link>
-  );
-}
-
-function Stat({ label, value, icon }: { label: string; value: string; icon: React.ReactNode }) {
-  return (
-    <div className="bg-card border border-border rounded-xl p-3 min-w-0">
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground flex items-center gap-1 truncate">{icon}{label}</div>
-      <div className="font-display font-bold text-lg mt-0.5">{value}</div>
+    <div className={`rounded-xl p-3 ${accent ? "bg-primary text-primary-foreground" : "bg-card border border-border"}`}>
+      <div className="flex items-center gap-1.5 mb-1">
+        {icon}
+        <span className={`text-[10px] uppercase tracking-wider font-semibold ${accent ? "opacity-80" : "text-muted-foreground"}`}>{label}</span>
+      </div>
+      <div className="font-display font-bold text-lg">{value}</div>
     </div>
   );
 }

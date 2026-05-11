@@ -1,24 +1,17 @@
 /**
  * Club Management mobile shell.
- *
- * - Wraps all `/club/*` routes with a native mobile app shell, bottom tab bar,
- *   and a floating AI Concierge button.
- * - Gates the experience behind a one-time member onboarding wizard.
- * - The wizard, admin geofence setup, and AI screen render full-bleed
- *   (no tab bar) for an immersive flow.
+ * Gates behind owner onboarding. Bottom nav: Dashboard, Bookings, Members, Settings.
  */
-import { createFileRoute, Link, Outlet, useLocation, useNavigate, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { ClubProvider, useClub } from "@/lib/club-store";
-import { Home, Calendar, MessageSquare, User, Sparkles } from "lucide-react";
+import { Home, CalendarDays, Users, Settings, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/club")({
   head: () => ({
     meta: [
-      { title: "Raktix Club — Memberships, Events & Community" },
-      { name: "description", content: "Mobile-first club app: auto check-in, events, payments, community forum, gamification, and AI concierge." },
-      { property: "og:title", content: "Raktix Club — Memberships, Events & Community" },
-      { property: "og:description", content: "AI-powered club management. Geo check-in, smart QR pass, RSVPs, forums, gamification, F&B ordering." },
+      { title: "Raktix Club — Facility & Booking Management" },
+      { name: "description", content: "Club owner app: manage facility bookings, members, pool, rooms, courts, games. All in ₹." },
     ],
   }),
   component: ClubLayout,
@@ -35,21 +28,18 @@ function ClubLayout() {
 function Phone() {
   const loc = useLocation();
   const nav = useNavigate();
-  const { member } = useClub();
+  const { owner } = useClub();
 
-  // Onboarding gate — no member, force the wizard (except admin route).
   useEffect(() => {
     const isOnboarding = loc.pathname.startsWith("/club/onboarding");
-    const isAdmin = loc.pathname.startsWith("/club/admin");
-    if (!member && !isOnboarding && !isAdmin) {
+    if (!owner && !isOnboarding) {
       nav({ to: "/club/onboarding" });
     }
-  }, [member, loc.pathname, nav]);
+  }, [owner, loc.pathname, nav]);
 
   const isImmersive =
     loc.pathname.startsWith("/club/onboarding") ||
-    loc.pathname.startsWith("/club/ai") ||
-    loc.pathname.startsWith("/club/admin");
+    loc.pathname.startsWith("/club/ai");
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -57,9 +47,8 @@ function Phone() {
         <div className={`flex flex-col min-h-dvh ${isImmersive ? "" : "pb-24"}`}>
           <Outlet />
         </div>
-
-        {!isImmersive && member && <BottomTabs />}
-        {!isImmersive && member && <ConciergeFab />}
+        {!isImmersive && owner && <BottomTabs />}
+        {!isImmersive && owner && <ConciergeFab />}
       </div>
     </div>
   );
@@ -68,10 +57,10 @@ function Phone() {
 function BottomTabs() {
   const loc = useLocation();
   const tabs: { to: "/club" | "/club/calendar" | "/club/community" | "/club/profile"; label: string; icon: typeof Home; exact?: boolean }[] = [
-    { to: "/club", label: "Home", icon: Home, exact: true },
-    { to: "/club/calendar", label: "Calendar", icon: Calendar },
-    { to: "/club/community", label: "Community", icon: MessageSquare },
-    { to: "/club/profile", label: "Profile", icon: User },
+    { to: "/club", label: "Dashboard", icon: Home, exact: true },
+    { to: "/club/calendar", label: "Bookings", icon: CalendarDays },
+    { to: "/club/community", label: "Members", icon: Users },
+    { to: "/club/profile", label: "Settings", icon: Settings },
   ];
   return (
     <nav className="fixed bottom-0 inset-x-0 z-30 border-t border-border bg-card/95 backdrop-blur pb-[env(safe-area-inset-bottom)] lg:absolute">
@@ -101,12 +90,9 @@ function ConciergeFab() {
     <Link
       to="/club/ai"
       className="fixed bottom-[5.75rem] right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-elegant ring-4 ring-primary/20 transition-transform hover:scale-105 lg:absolute"
-      aria-label="Open AI concierge"
+      aria-label="Open AI assistant"
     >
       <Sparkles className="w-6 h-6" />
     </Link>
   );
 }
-
-// Re-export so child routes can access via `redirect` if needed
-export { redirect };

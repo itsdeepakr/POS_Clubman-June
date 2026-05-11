@@ -1,169 +1,130 @@
 /**
- * Member profile — membership status, payment history, smart QR pass,
- * 1-click renew, accessibility/dark-mode toggles, consent switches, and
- * the connector that opens the RAKTIX POS for F&B / Bar orders.
+ * Club Settings — owner profile, facility management, preferences, reset.
  */
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { useClub, SEED_PLANS } from "@/lib/club-store";
-import { inr } from "@/lib/club-data";
-import { CreditCard, QrCode, Sparkles, ShieldCheck, LogOut, ChefHat, Wine, Sun, Moon, Type, X, Check } from "lucide-react";
+import { useClub } from "@/lib/club-store";
+import { inr, SEED_FACILITIES, type Facility, type FacilityType } from "@/lib/club-data";
+import { Sun, Moon, Type, LogOut, Plus, X, Check, Edit3, Trash2, Building2, Settings } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/club/profile")({
-  component: Profile,
+  component: ClubSettings,
 });
 
-function Profile() {
-  const { member, payments, prefs, togglePref, addPayment, resetMember, saveMember } = useClub();
-  const [showPay, setShowPay] = useState(false);
-  const [showQR, setShowQR] = useState(false);
+function ClubSettings() {
+  const { owner, facilities, prefs, togglePref, addFacility, updateFacility, deleteFacility, resetOwner } = useClub();
+  const [showAddFacility, setShowAddFacility] = useState(false);
+  const [editFacId, setEditFacId] = useState<string | null>(null);
 
-  if (!member) return null;
-
-  const plan = SEED_PLANS.find((p) => p.id === member.planId) ?? SEED_PLANS[0];
-  const expDays = Math.max(0, Math.ceil((member.expiresAt - Date.now()) / 86400000));
-  const expiringSoon = expDays <= 7;
-
-  const handleConsent = (k: "location" | "marketing" | "ai") => {
-    saveMember({ ...member, consents: { ...member.consents, [k]: !member.consents[k] } });
-    toast(`Consent updated — ${k}: ${!member.consents[k] ? "ON" : "OFF"}`);
-  };
+  if (!owner) return null;
 
   return (
     <>
       <header className="px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3">
-        <h1 className="font-display text-2xl font-bold">Profile</h1>
+        <h1 className="font-display text-2xl font-bold">Settings</h1>
       </header>
 
-      {/* Member card */}
+      {/* Owner Card */}
       <section className="mx-4 rounded-2xl bg-foreground text-background p-5 relative overflow-hidden">
-        <div className="flex items-center gap-3 relative">
-          <div className="w-14 h-14 rounded-2xl bg-background/10 grid place-items-center text-3xl">{member.avatar}</div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[10px] uppercase tracking-widest opacity-70">{plan.tier} member</div>
-            <div className="font-display text-lg font-bold">{member.name}</div>
-            <div className="text-xs opacity-70 truncate">{member.email}</div>
+        <div className="flex items-center gap-3">
+          <div className="w-14 h-14 rounded-2xl bg-background/10 grid place-items-center text-2xl font-bold shrink-0">
+            {owner.name.charAt(0)}
           </div>
-          <button onClick={() => setShowQR(true)} className="p-2 rounded-lg bg-background/10" aria-label="Show pass QR">
-            <QrCode className="w-5 h-5"/>
+          <div className="min-w-0 flex-1">
+            <div className="text-[10px] uppercase tracking-widest opacity-70">Owner</div>
+            <div className="font-display text-lg font-bold">{owner.name}</div>
+            <div className="text-xs opacity-70 truncate">{owner.email}</div>
+            {owner.phone && <div className="text-xs opacity-70">{owner.phone}</div>}
+          </div>
+        </div>
+        <div className="mt-3 pt-3 border-t border-background/10">
+          <div className="flex items-center gap-2">
+            <Building2 className="w-4 h-4 opacity-70"/>
+            <div>
+              <div className="font-semibold text-sm">{owner.clubName}</div>
+              <div className="text-xs opacity-70">{owner.clubType}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Facility Management */}
+      <section className="px-4 mt-5">
+        <div className="flex items-center justify-between mb-2">
+          <h3 className="font-display font-bold text-base">Facilities</h3>
+          <button
+            onClick={() => setShowAddFacility(true)}
+            className="text-xs font-semibold text-primary flex items-center gap-1"
+          >
+            <Plus className="w-3.5 h-3.5"/> Add
           </button>
         </div>
-        <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[11px] relative">
-          <div><div className="font-display font-bold text-base">{member.points}</div><div className="opacity-70">Points</div></div>
-          <div><div className="font-display font-bold text-base">{plan.name}</div><div className="opacity-70">Plan</div></div>
-          <div><div className={`font-display font-bold text-base ${expiringSoon ? "text-accent" : ""}`}>{expDays}d</div><div className="opacity-70">Expires</div></div>
+        <div className="space-y-2">
+          {facilities.map((f) => (
+            <div key={f.id} className={`bg-card border border-border rounded-xl p-3 flex items-center gap-3 ${!f.active ? "opacity-50" : ""}`}>
+              <div className="w-10 h-10 rounded-lg bg-muted grid place-items-center text-xl shrink-0">{f.emoji}</div>
+              <div className="min-w-0 flex-1">
+                <div className="font-semibold text-sm">{f.name}</div>
+                <div className="text-xs text-muted-foreground">{inr(f.rate)}/{f.slotUnit} · cap {f.capacity}</div>
+              </div>
+              <div className="flex gap-1 shrink-0">
+                <button
+                  onClick={() => { updateFacility(f.id, { active: !f.active }); toast(f.active ? "Facility disabled" : "Facility enabled"); }}
+                  className={`px-2 py-1 rounded text-[10px] font-bold ${f.active ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}
+                >
+                  {f.active ? "ON" : "OFF"}
+                </button>
+                <button onClick={() => setEditFacId(f.id)} className="p-1.5 rounded hover:bg-muted" aria-label="Edit">
+                  <Edit3 className="w-3.5 h-3.5 text-muted-foreground"/>
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Renew CTA */}
-      <section className="px-4 mt-4">
-        <button
-          onClick={() => setShowPay(true)}
-          className="w-full bg-primary text-primary-foreground rounded-2xl p-4 flex items-center gap-3 shadow-elegant"
-        >
-          <Sparkles className="w-5 h-5"/>
-          <div className="text-left flex-1">
-            <div className="font-semibold text-sm">{expiringSoon ? "Renew now & keep streak" : "1-click renewal"}</div>
-            <div className="text-[11px] opacity-90">{plan.name} · {inr(plan.priceMonthly)}/mo · GST included</div>
-          </div>
-          <ArrowRight />
-        </button>
-      </section>
-
-      {/* F&B link to POS sub-module */}
-      <section className="px-4 mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <button onClick={() => toast("F&B ordering coming soon", { description: "Powered by RAKTIX POS integration" })} className="bg-card border border-border rounded-2xl p-4 hover:border-primary transition text-left">
-          <ChefHat className="w-5 h-5 text-primary"/>
-          <div className="font-semibold text-sm mt-2">Order F&B</div>
-          <div className="text-[11px] text-muted-foreground">Charge to your member account · powered by RAKTIX POS</div>
-        </button>
-        <button onClick={() => toast("Bar tab coming soon", { description: "Skip the queue with pre-orders" })} className="bg-card border border-border rounded-2xl p-4 hover:border-primary transition text-left">
-          <Wine className="w-5 h-5 text-accent-foreground"/>
-          <div className="font-semibold text-sm mt-2">Bar tab</div>
-          <div className="text-[11px] text-muted-foreground">Pre-order at the lounge — skip the queue</div>
-        </button>
-      </section>
-
-      {/* Payment history */}
-      <section className="px-4 mt-6">
-        <h3 className="font-display font-bold text-base mb-2">Payment history</h3>
-        {payments.length === 0 ? (
-          <p className="text-xs text-muted-foreground bg-muted/40 rounded-xl p-4 text-center">No payments yet. Renew to populate this list.</p>
-        ) : (
-          <div className="bg-card border border-border rounded-2xl divide-y divide-border">
-            {payments.map((p) => (
-              <div key={p.id} className="p-3 flex items-center gap-3">
-                <CreditCard className="w-4 h-4 text-muted-foreground"/>
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm font-semibold">{inr(p.amount)} <span className="font-normal text-muted-foreground">via {p.method}</span></div>
-                  <div className="text-[11px] text-muted-foreground">{new Date(p.at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</div>
-                </div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-success">Paid</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Settings */}
-      <section className="px-4 mt-6">
+      {/* Preferences */}
+      <section className="px-4 mt-5">
         <h3 className="font-display font-bold text-base mb-2">Preferences</h3>
         <div className="bg-card border border-border rounded-2xl divide-y divide-border">
           <Toggle icon={prefs.dark ? <Moon className="w-4 h-4"/> : <Sun className="w-4 h-4"/>} label="Dark mode" on={prefs.dark} onChange={() => togglePref("dark")} />
-          <Toggle icon={<Type className="w-4 h-4"/>} label="Larger text (WCAG)" on={prefs.largeText} onChange={() => togglePref("largeText")} />
+          <Toggle icon={<Type className="w-4 h-4"/>} label="Larger text" on={prefs.largeText} onChange={() => togglePref("largeText")} />
         </div>
-      </section>
-
-      {/* Consents */}
-      <section className="px-4 mt-6">
-        <h3 className="font-display font-bold text-base mb-2 flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-success"/> Privacy & consents</h3>
-        <div className="bg-card border border-border rounded-2xl divide-y divide-border">
-          <Toggle label="Location tracking (geo check-in)" on={member.consents.location} onChange={() => handleConsent("location")} />
-          <Toggle label="AI personalisation" on={member.consents.ai} onChange={() => handleConsent("ai")} />
-          <Toggle label="Marketing emails" on={member.consents.marketing} onChange={() => handleConsent("marketing")} />
-        </div>
-        <p className="text-[10px] text-muted-foreground mt-2">Encrypted at rest (AES-256) · TLS in transit · GDPR / CCPA / DPDP compliant.</p>
-      </section>
-
-      <section className="px-4 mt-4">
-        <Link to="/club/admin" className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 hover:border-primary transition">
-          <ShieldCheck className="w-5 h-5 text-primary shrink-0" />
-          <div className="min-w-0 flex-1">
-            <div className="font-semibold text-sm">Admin geofence setup</div>
-            <div className="text-[11px] text-muted-foreground">Set club name, location radius and check-in boundary</div>
-          </div>
-          <ArrowRight />
-        </Link>
       </section>
 
       <section className="px-4 mt-6 pb-6">
         <button
-          onClick={() => { resetMember(); toast("Signed out — onboarding will restart"); }}
+          onClick={() => { resetOwner(); toast("All data reset — setup will restart"); }}
           className="w-full py-3 rounded-2xl bg-muted text-muted-foreground font-semibold text-sm flex items-center justify-center gap-2"
         >
-          <LogOut className="w-4 h-4"/> Sign out & reset demo
+          <LogOut className="w-4 h-4"/> Reset & Start Over
         </button>
       </section>
 
-      {showPay && (
-        <PayModal
-          plan={plan}
-          onClose={() => setShowPay(false)}
-          onPaid={(method) => {
-            addPayment({ amount: plan.priceMonthly, method, planId: plan.id });
-            toast.success(`Paid ${inr(plan.priceMonthly)} via ${method}`, { description: "Membership extended by 30 days · +100 pts" });
-            setShowPay(false);
-          }}
+      {showAddFacility && (
+        <FacilityForm
+          title="Add Facility"
+          onClose={() => setShowAddFacility(false)}
+          onSave={(f) => { addFacility(f); setShowAddFacility(false); toast.success("Facility added!"); }}
         />
       )}
-      {showQR && <PassModal onClose={() => setShowQR(false)} memberId={member.id} planTier={plan.tier} />}
+
+      {editFacId && (() => {
+        const fac = facilities.find((f) => f.id === editFacId);
+        if (!fac) return null;
+        return (
+          <FacilityForm
+            title="Edit Facility"
+            initial={fac}
+            onClose={() => setEditFacId(null)}
+            onSave={(f) => { updateFacility(editFacId, f); setEditFacId(null); toast.success("Facility updated!"); }}
+            onDelete={() => { deleteFacility(editFacId); setEditFacId(null); toast("Facility removed"); }}
+          />
+        );
+      })()}
     </>
   );
-}
-
-function ArrowRight() {
-  return <span aria-hidden className="text-lg">→</span>;
 }
 
 function Toggle({ icon, label, on, onChange }: { icon?: React.ReactNode; label: string; on: boolean; onChange: () => void }) {
@@ -178,60 +139,99 @@ function Toggle({ icon, label, on, onChange }: { icon?: React.ReactNode; label: 
   );
 }
 
-function PayModal({ plan, onClose, onPaid }: { plan: typeof SEED_PLANS[number]; onClose: () => void; onPaid: (m: "Card" | "UPI" | "Stripe" | "PayPal") => void }) {
-  const [method, setMethod] = useState<"Card" | "UPI" | "Stripe" | "PayPal">("UPI");
+const FAC_TYPES: FacilityType[] = ["Pool", "Room", "Court", "Game", "Gym", "Banquet", "Other"];
+const FAC_EMOJIS: Record<FacilityType, string> = { Pool: "🏊", Room: "🛏️", Court: "🎾", Game: "🎱", Gym: "🏋️", Banquet: "🏛️", Other: "📋" };
+
+function FacilityForm({ title, initial, onClose, onSave, onDelete }: {
+  title: string;
+  initial?: Facility;
+  onClose: () => void;
+  onSave: (f: Omit<Facility, "id">) => void;
+  onDelete?: () => void;
+}) {
+  const [form, setForm] = useState({
+    name: initial?.name ?? "",
+    type: initial?.type ?? ("Court" as FacilityType),
+    rate: initial?.rate ?? 500,
+    slotUnit: initial?.slotUnit ?? ("hour" as "hour" | "session" | "day"),
+    capacity: initial?.capacity ?? 4,
+    description: initial?.description ?? "",
+    emoji: initial?.emoji ?? "🎾",
+    active: initial?.active ?? true,
+  });
+
+  const valid = form.name.trim().length >= 2;
+
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-end justify-center" onClick={onClose}>
-      <div className="bg-background w-full max-w-md rounded-t-3xl p-5 max-h-[92dvh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="font-display font-bold text-lg">Renew {plan.name}</h3>
-          <button onClick={onClose} className="p-1.5 rounded hover:bg-muted" aria-label="Close"><X className="w-4 h-4"/></button>
-        </div>
-        <p className="text-sm text-muted-foreground mb-3">{inr(plan.priceMonthly)} · 30 days · GST 18% included</p>
-        <div className="grid grid-cols-2 gap-2">
-          {(["UPI", "Card", "Stripe", "PayPal"] as const).map((m) => (
-            <button key={m} onClick={() => setMethod(m)} className={`py-3 rounded-xl border text-sm font-semibold ${method === m ? "border-primary bg-primary/10 text-primary" : "border-border"}`}>
-              {m === "UPI" && "📱 "}{m === "Card" && "💳 "}{m === "Stripe" && "⚡ "}{m === "PayPal" && "🅿️ "}{m}
-            </button>
-          ))}
-        </div>
-        {method === "UPI" && (
-          <div className="mt-3 rounded-xl border border-dashed border-border p-3 text-center">
-            <img
-              src={`https://api.qrserver.com/v1/create-qr-code/?data=upi://pay?pa=raktix@upi%26pn=Raktix%26am=${plan.priceMonthly}&size=160x160&margin=0`}
-              alt="UPI QR" width={160} height={160}
-              className="mx-auto rounded-md bg-white p-2"
-            />
-            <p className="text-[11px] text-muted-foreground mt-2">Scan with any UPI app</p>
+      <div className="bg-background w-full max-w-md rounded-t-3xl max-h-[92dvh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="p-5">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-display font-bold text-lg">{title}</h3>
+            <button onClick={onClose} className="p-1.5 rounded hover:bg-muted" aria-label="Close"><X className="w-4 h-4"/></button>
           </div>
-        )}
-        <button
-          onClick={() => onPaid(method)}
-          className="mt-4 w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold flex items-center justify-center gap-2"
-        >
-          <Check className="w-4 h-4"/> Pay {inr(plan.priceMonthly)}
-        </button>
-        <p className="text-[10px] text-center text-muted-foreground mt-2">Demo checkout — no real money is moved.</p>
-      </div>
-    </div>
-  );
-}
 
-function PassModal({ onClose, memberId, planTier }: { onClose: () => void; memberId: string; planTier: string }) {
-  return (
-    <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-background rounded-3xl p-6 max-w-xs w-full text-center" onClick={(e) => e.stopPropagation()}>
-        <div className="text-[10px] font-bold uppercase tracking-widest text-primary">Smart Member Pass</div>
-        <h3 className="font-display font-bold text-lg mt-1">Show at front desk</h3>
-        <img
-          src={`https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent("RAKTIX-CLUB|MEM:" + memberId)}&size=220x220&margin=0`}
-          alt="Member QR pass"
-          width={220} height={220}
-          className="mx-auto mt-4 rounded-md bg-white p-3"
-        />
-        <div className="mt-3 text-xs text-muted-foreground font-mono">{memberId.toUpperCase()}</div>
-        <div className="mt-1 text-[10px] uppercase tracking-widest text-accent-foreground bg-accent/30 rounded-full px-3 py-1 inline-block">{planTier} TIER</div>
-        <button onClick={onClose} className="mt-4 w-full py-2.5 rounded-xl bg-muted text-muted-foreground font-semibold text-sm">Close</button>
+          <div className="space-y-3">
+            <div>
+              <label className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">Facility Name</label>
+              <input type="text" inputMode="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
+                onFocus={(e) => e.target.scrollIntoView({ behavior: "smooth", block: "center" })}
+                placeholder="e.g. Tennis Court 2"
+                className="mt-1 w-full px-3 py-2.5 rounded-xl bg-muted border border-border text-sm focus:outline-none focus:ring-2 focus:ring-ring"/>
+            </div>
+            <div>
+              <label className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">Type</label>
+              <div className="grid grid-cols-4 gap-1.5 mt-1">
+                {FAC_TYPES.map((t) => (
+                  <button key={t} type="button" onClick={() => setForm({ ...form, type: t, emoji: FAC_EMOJIS[t] })}
+                    className={`py-1.5 rounded-lg text-[10px] font-semibold border transition ${form.type === t ? "border-primary bg-primary/5 text-primary" : "border-border"}`}>
+                    {FAC_EMOJIS[t]} {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              <div>
+                <label className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">Rate (₹)</label>
+                <input type="number" inputMode="numeric" value={form.rate} onChange={(e) => setForm({ ...form, rate: Math.max(0, Number(e.target.value) || 0) })}
+                  className="mt-1 w-full px-3 py-2.5 rounded-xl bg-muted border border-border text-sm focus:outline-none focus:ring-2 focus:ring-ring"/>
+              </div>
+              <div>
+                <label className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">Per</label>
+                <select value={form.slotUnit} onChange={(e) => setForm({ ...form, slotUnit: e.target.value as any })}
+                  className="mt-1 w-full px-3 py-2.5 rounded-xl bg-muted border border-border text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+                  <option value="hour">Hour</option>
+                  <option value="session">Session</option>
+                  <option value="day">Day</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">Capacity</label>
+                <input type="number" inputMode="numeric" value={form.capacity} onChange={(e) => setForm({ ...form, capacity: Math.max(1, Number(e.target.value) || 1) })}
+                  className="mt-1 w-full px-3 py-2.5 rounded-xl bg-muted border border-border text-sm focus:outline-none focus:ring-2 focus:ring-ring"/>
+              </div>
+            </div>
+            <div>
+              <label className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">Description</label>
+              <input type="text" inputMode="text" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}
+                onFocus={(e) => e.target.scrollIntoView({ behavior: "smooth", block: "center" })}
+                placeholder="Short description..."
+                className="mt-1 w-full px-3 py-2.5 rounded-xl bg-muted border border-border text-sm focus:outline-none focus:ring-2 focus:ring-ring"/>
+            </div>
+
+            <button type="button" onClick={() => onSave(form)} disabled={!valid}
+              className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.98] transition">
+              <Check className="w-4 h-4"/> Save
+            </button>
+
+            {onDelete && (
+              <button type="button" onClick={onDelete}
+                className="w-full py-2.5 rounded-xl bg-muted text-red-500 font-semibold text-sm flex items-center justify-center gap-2">
+                <Trash2 className="w-3.5 h-3.5"/> Remove Facility
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

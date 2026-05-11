@@ -1,217 +1,105 @@
 // Types + seed data for the RAKTIX Club Management module.
-// Frontend-only demo store backed by localStorage.
+// Club-owner-facing app for managing facility bookings (pool, rooms, courts, games).
+// All currency in ₹ (INR).
 
-export type Tier = "Bronze" | "Silver" | "Gold" | "Platinum";
+export type FacilityType = "Pool" | "Room" | "Court" | "Game" | "Gym" | "Banquet" | "Other";
 
-export type Plan = {
+export type Facility = {
   id: string;
   name: string;
-  tier: Tier;
-  priceMonthly: number; // INR
-  perks: string[];
-  popular?: boolean;
+  type: FacilityType;
+  rate: number;        // ₹ per slot
+  slotUnit: "hour" | "session" | "day";
+  capacity: number;
+  description: string;
+  emoji: string;
+  active: boolean;
 };
 
-export type Member = {
+export type BookingStatus = "confirmed" | "cancelled" | "completed";
+
+export type Booking = {
+  id: string;
+  facilityId: string;
+  guestName: string;
+  guestPhone: string;
+  date: string;          // YYYY-MM-DD
+  timeSlot: string;      // e.g. "10:00 - 11:00"
+  status: BookingStatus;
+  amount: number;
+  notes: string;
+  createdAt: number;
+};
+
+export type ClubMember = {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  membershipType: "Regular" | "Premium" | "VIP";
+  joinedAt: number;
+  active: boolean;
+  dues: number; // outstanding balance in ₹
+};
+
+export type ClubOwner = {
   id: string;
   name: string;
   email: string;
-  phone?: string;
-  avatar: string; // emoji
-  joinedAt: number;
-  planId: string;
-  expiresAt: number;
-  points: number;
-  badges: string[]; // badge ids
-  consents: { location: boolean; marketing: boolean; ai: boolean };
-};
-
-export type Payment = {
-  id: string;
-  amount: number;
-  method: "Card" | "UPI" | "Stripe" | "PayPal";
-  planId: string;
-  at: number;
-};
-
-export type Event = {
-  id: string;
-  title: string;
-  emoji: string;
-  startsAt: number;
-  durationMin: number;
-  location: string;
-  category: "Fitness" | "Social" | "Tournament" | "Workshop" | "Kids";
-  capacity: number;
-  rsvpDeadline: number;
-};
-
-export type Rsvp = { eventId: string; memberId: string; at: number };
-
-export type Post = {
-  id: string;
-  authorId: string;
-  authorName: string;
-  authorAvatar: string;
-  topic: "Announcements" | "Tennis" | "Yoga" | "Lounge" | "Kids";
-  title: string;
-  body: string;
-  at: number;
-  replies: { id: string; authorName: string; authorAvatar: string; body: string; at: number }[];
-  likes: number;
-};
-
-export type Achievement = { id: string; memberId: string; text: string; at: number; emoji: string };
-
-export type Badge = { id: string; name: string; emoji: string; description: string; pts: number };
-
-export type CheckIn = { id: string; memberId: string; at: number; via: "geo" | "qr" | "manual" };
-
-export type Geofence = {
+  phone: string;
   clubName: string;
-  tagline: string;
-  // demo coordinate space — relative pin position for the stylized map (0–1)
-  pinX: number;
-  pinY: number;
-  // geofence radius in meters used for real geolocation Haversine check
-  radiusMeters: number;
-  // optional real-world center (used only when present, otherwise demo mode)
-  lat?: number;
-  lng?: number;
-  brandColor: string;
+  clubType: string;
+  setupAt: number;
 };
 
-export const SEED_PLANS: Plan[] = [
-  {
-    id: "p-bronze",
-    name: "Social",
-    tier: "Bronze",
-    priceMonthly: 1499,
-    perks: ["Lounge access", "2 events / month", "Community forum"],
-  },
-  {
-    id: "p-silver",
-    name: "Active",
-    tier: "Silver",
-    priceMonthly: 2999,
-    perks: ["All Social perks", "Gym + Pool", "Unlimited events", "10% F&B off"],
-    popular: true,
-  },
-  {
-    id: "p-gold",
-    name: "Premier",
-    tier: "Gold",
-    priceMonthly: 4999,
-    perks: ["All Active perks", "Tennis + Squash", "Guest passes 4/mo", "20% F&B off"],
-  },
-  {
-    id: "p-platinum",
-    name: "Patron",
-    tier: "Platinum",
-    priceMonthly: 9999,
-    perks: ["All Premier perks", "Reserved parking", "Concierge", "Family add-on free"],
-  },
-];
-
-export const SEED_BADGES: Badge[] = [
-  { id: "b-newbie", name: "First Step", emoji: "🌱", description: "Joined the club", pts: 50 },
-  { id: "b-early", name: "Early Bird", emoji: "🌅", description: "Checked in before 7am", pts: 100 },
-  { id: "b-streak5", name: "On Fire", emoji: "🔥", description: "5-day visit streak", pts: 200 },
-  { id: "b-social", name: "Social Butterfly", emoji: "🦋", description: "RSVP'd to 5 events", pts: 150 },
-  { id: "b-referrer", name: "Connector", emoji: "🤝", description: "Referred a friend", pts: 250 },
-  { id: "b-tournament", name: "Champion", emoji: "🏆", description: "Won a tournament", pts: 500 },
-];
-
-const now = Date.now();
-const day = 86400000;
-
-export const SEED_EVENTS: Event[] = [
-  { id: "e1", title: "Sunrise Yoga", emoji: "🧘", startsAt: now + day * 1, durationMin: 60, location: "Garden Lawn", category: "Fitness", capacity: 25, rsvpDeadline: now + day * 1 - 3600000 },
-  { id: "e2", title: "Tennis Mixer Doubles", emoji: "🎾", startsAt: now + day * 2, durationMin: 120, location: "Court 1 & 2", category: "Tournament", capacity: 16, rsvpDeadline: now + day * 2 - 7200000 },
-  { id: "e3", title: "Wine & Jazz Night", emoji: "🎷", startsAt: now + day * 3, durationMin: 180, location: "Rooftop Lounge", category: "Social", capacity: 80, rsvpDeadline: now + day * 3 - 3600000 },
-  { id: "e4", title: "Kids Swim Camp", emoji: "🏊", startsAt: now + day * 4, durationMin: 90, location: "Pool", category: "Kids", capacity: 20, rsvpDeadline: now + day * 4 - 7200000 },
-  { id: "e5", title: "Latte Art Workshop", emoji: "☕", startsAt: now + day * 5, durationMin: 75, location: "Café Terrace", category: "Workshop", capacity: 12, rsvpDeadline: now + day * 5 - 3600000 },
-  { id: "e6", title: "Sunday Brunch Buffet", emoji: "🥂", startsAt: now + day * 6, durationMin: 180, location: "Main Dining", category: "Social", capacity: 120, rsvpDeadline: now + day * 6 - 3600000 },
-];
-
-export const SEED_POSTS: Post[] = [
-  {
-    id: "po1",
-    authorId: "m-arjun",
-    authorName: "Arjun M.",
-    authorAvatar: "🎾",
-    topic: "Tennis",
-    title: "Looking for a doubles partner Saturday 6am",
-    body: "Intermediate level. Will bring fresh balls. Anyone in?",
-    at: now - 3600000 * 4,
-    likes: 7,
-    replies: [
-      { id: "r1", authorName: "Priya S.", authorAvatar: "🏸", body: "I'm in! See you on Court 2.", at: now - 3600000 * 3 },
-      { id: "r2", authorName: "Vikram T.", authorAvatar: "🥎", body: "Save a slot for me too.", at: now - 3600000 * 2 },
-    ],
-  },
-  {
-    id: "po2",
-    authorId: "m-shreya",
-    authorName: "Shreya P.",
-    authorAvatar: "🧘",
-    topic: "Yoga",
-    title: "Pre-natal yoga sessions back from next week 🌿",
-    body: "Coach Asha confirmed. Tuesdays + Thursdays, 7am.",
-    at: now - 3600000 * 8,
-    likes: 12,
-    replies: [],
-  },
-  {
-    id: "po3",
-    authorId: "m-club",
-    authorName: "Club Team",
-    authorAvatar: "📣",
-    topic: "Announcements",
-    title: "Pool maintenance — closed Friday 2-5pm",
-    body: "Routine chlorination. Sorry for the inconvenience!",
-    at: now - 3600000 * 20,
-    likes: 3,
-    replies: [],
-  },
-];
-
-export const SEED_LEADERBOARD: { name: string; avatar: string; points: number }[] = [
-  { name: "Priya S.", avatar: "🦋", points: 4820 },
-  { name: "Arjun M.", avatar: "🎾", points: 4210 },
-  { name: "Vikram T.", avatar: "🥎", points: 3890 },
-  { name: "Asha R.", avatar: "🧘", points: 3540 },
-  { name: "Rohan K.", avatar: "🏊", points: 3210 },
-];
-
-export const SEED_ACHIEVEMENTS: Achievement[] = [
-  { id: "a1", memberId: "m-priya", text: "Priya hit a 30-day visit streak", at: now - 3600000 * 2, emoji: "🔥" },
-  { id: "a2", memberId: "m-arjun", text: "Arjun won Saturday Tennis Mixer", at: now - 3600000 * 18, emoji: "🏆" },
-  { id: "a3", memberId: "m-shreya", text: "Shreya unlocked 'Social Butterfly'", at: now - 3600000 * 30, emoji: "🦋" },
-];
-
-export const DEFAULT_GEOFENCE: Geofence = {
-  clubName: "Raktix Sports & Social Club",
-  tagline: "Where the city plays, dines and connects.",
-  pinX: 0.55,
-  pinY: 0.42,
-  radiusMeters: 50,
-  brandColor: "primary",
+export type DailyStat = {
+  date: string;
+  bookings: number;
+  revenue: number;
 };
 
 export const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
 
-// Haversine distance in meters between two GPS coords
-export function haversineM(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
-  const R = 6371000;
-  const toRad = (x: number) => (x * Math.PI) / 180;
-  const dLat = toRad(b.lat - a.lat);
-  const dLng = toRad(b.lng - a.lng);
-  const s =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(s));
-}
+const now = Date.now();
+const day = 86400000;
+const today = new Date().toISOString().slice(0, 10);
+const tomorrow = new Date(now + day).toISOString().slice(0, 10);
+const dayAfter = new Date(now + day * 2).toISOString().slice(0, 10);
+
+export const SEED_FACILITIES: Facility[] = [
+  { id: "f1", name: "Swimming Pool", type: "Pool", rate: 500, slotUnit: "hour", capacity: 20, description: "25m heated pool with changing rooms", emoji: "🏊", active: true },
+  { id: "f2", name: "Tennis Court 1", type: "Court", rate: 800, slotUnit: "hour", capacity: 4, description: "Hard court with floodlights", emoji: "🎾", active: true },
+  { id: "f3", name: "Badminton Court", type: "Court", rate: 400, slotUnit: "hour", capacity: 4, description: "Indoor wooden court", emoji: "🏸", active: true },
+  { id: "f4", name: "Billiards Table", type: "Game", rate: 300, slotUnit: "hour", capacity: 4, description: "Full-size snooker table", emoji: "🎱", active: true },
+  { id: "f5", name: "Banquet Hall", type: "Banquet", rate: 15000, slotUnit: "day", capacity: 200, description: "AC hall with stage and sound system", emoji: "🏛️", active: true },
+  { id: "f6", name: "Conference Room", type: "Room", rate: 1500, slotUnit: "hour", capacity: 20, description: "Projector, whiteboard, Wi-Fi", emoji: "📋", active: true },
+  { id: "f7", name: "Guest Room A", type: "Room", rate: 3000, slotUnit: "day", capacity: 2, description: "AC room with attached bath", emoji: "🛏️", active: true },
+  { id: "f8", name: "Gym", type: "Gym", rate: 200, slotUnit: "session", capacity: 15, description: "Cardio + weights zone", emoji: "🏋️", active: true },
+];
+
+export const SEED_BOOKINGS: Booking[] = [
+  { id: "b1", facilityId: "f1", guestName: "Rajesh Kumar", guestPhone: "9876543210", date: today, timeSlot: "06:00 - 07:00", status: "confirmed", amount: 500, notes: "Morning swim", createdAt: now - 3600000 * 2 },
+  { id: "b2", facilityId: "f2", guestName: "Priya Sharma", guestPhone: "9876543211", date: today, timeSlot: "07:00 - 08:00", status: "confirmed", amount: 800, notes: "Singles practice", createdAt: now - 3600000 * 3 },
+  { id: "b3", facilityId: "f4", guestName: "Vikram Patel", guestPhone: "9876543212", date: today, timeSlot: "18:00 - 19:00", status: "confirmed", amount: 300, notes: "", createdAt: now - 3600000 },
+  { id: "b4", facilityId: "f6", guestName: "Sunita Agarwal", guestPhone: "9876543213", date: today, timeSlot: "10:00 - 12:00", status: "confirmed", amount: 3000, notes: "Board meeting", createdAt: now - day },
+  { id: "b5", facilityId: "f5", guestName: "Arjun Mehta", guestPhone: "9876543214", date: tomorrow, timeSlot: "Full Day", status: "confirmed", amount: 15000, notes: "Anniversary party", createdAt: now - day * 2 },
+  { id: "b6", facilityId: "f7", guestName: "Deepak Joshi", guestPhone: "9876543215", date: today, timeSlot: "Check-in", status: "confirmed", amount: 3000, notes: "1 night stay", createdAt: now - day },
+  { id: "b7", facilityId: "f3", guestName: "Neha Singh", guestPhone: "9876543216", date: tomorrow, timeSlot: "17:00 - 18:00", status: "confirmed", amount: 400, notes: "Doubles game", createdAt: now - 7200000 },
+  { id: "b8", facilityId: "f8", guestName: "Rohit Verma", guestPhone: "9876543217", date: today, timeSlot: "06:00 - 07:00", status: "completed", amount: 200, notes: "Morning session", createdAt: now - day },
+  { id: "b9", facilityId: "f1", guestName: "Kavita Rao", guestPhone: "9876543218", date: dayAfter, timeSlot: "08:00 - 09:00", status: "confirmed", amount: 500, notes: "Kids swim class", createdAt: now - 1800000 },
+  { id: "b10", facilityId: "f2", guestName: "Amit Shah", guestPhone: "9876543219", date: today, timeSlot: "18:00 - 19:00", status: "cancelled", amount: 800, notes: "Rain cancellation", createdAt: now - day * 3 },
+];
+
+export const SEED_MEMBERS: ClubMember[] = [
+  { id: "m1", name: "Rajesh Kumar", phone: "9876543210", email: "rajesh@gmail.com", membershipType: "Premium", joinedAt: now - day * 180, active: true, dues: 0 },
+  { id: "m2", name: "Priya Sharma", phone: "9876543211", email: "priya@gmail.com", membershipType: "VIP", joinedAt: now - day * 365, active: true, dues: 0 },
+  { id: "m3", name: "Vikram Patel", phone: "9876543212", email: "vikram@gmail.com", membershipType: "Regular", joinedAt: now - day * 90, active: true, dues: 1500 },
+  { id: "m4", name: "Sunita Agarwal", phone: "9876543213", email: "sunita@gmail.com", membershipType: "Premium", joinedAt: now - day * 200, active: true, dues: 0 },
+  { id: "m5", name: "Arjun Mehta", phone: "9876543214", email: "arjun@gmail.com", membershipType: "Regular", joinedAt: now - day * 45, active: true, dues: 2500 },
+  { id: "m6", name: "Neha Singh", phone: "9876543216", email: "neha@gmail.com", membershipType: "VIP", joinedAt: now - day * 400, active: true, dues: 0 },
+  { id: "m7", name: "Rohit Verma", phone: "9876543217", email: "rohit@gmail.com", membershipType: "Regular", joinedAt: now - day * 30, active: false, dues: 5000 },
+  { id: "m8", name: "Kavita Rao", phone: "9876543218", email: "kavita@gmail.com", membershipType: "Premium", joinedAt: now - day * 150, active: true, dues: 0 },
+];
 
 export function relTime(t: number) {
   const diff = Date.now() - t;
@@ -224,13 +112,18 @@ export function relTime(t: number) {
   return `${d}d ago`;
 }
 
-export function untilTime(t: number) {
-  const diff = t - Date.now();
-  if (diff < 0) return "Started";
-  const m = Math.floor(diff / 60000);
-  if (m < 60) return `in ${m}m`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `in ${h}h`;
-  const d = Math.floor(h / 24);
-  return `in ${d}d`;
+export function formatDate(d: string) {
+  const date = new Date(d + "T00:00:00");
+  return date.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
 }
+
+export function isToday(d: string) {
+  return d === new Date().toISOString().slice(0, 10);
+}
+
+export const TIME_SLOTS = [
+  "06:00 - 07:00", "07:00 - 08:00", "08:00 - 09:00", "09:00 - 10:00",
+  "10:00 - 11:00", "11:00 - 12:00", "12:00 - 13:00", "13:00 - 14:00",
+  "14:00 - 15:00", "15:00 - 16:00", "16:00 - 17:00", "17:00 - 18:00",
+  "18:00 - 19:00", "19:00 - 20:00", "20:00 - 21:00", "21:00 - 22:00",
+];
