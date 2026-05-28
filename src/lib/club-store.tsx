@@ -19,12 +19,16 @@ type ClubState = {
   members: ClubMember[];
   chat: ChatMsg[];
   prefs: { dark: boolean; largeText: boolean };
+  activeRole: "owner" | "member" | null;
+  activeMemberId: string | null;
 };
 
 type Ctx = ClubState & {
   // Owner
   saveOwner: (o: ClubOwner) => void;
   resetOwner: () => void;
+  // Session switching
+  switchRole: (role: "owner" | "member" | null, memberId?: string | null) => void;
   // Facilities CRUD
   addFacility: (f: Omit<Facility, "id">) => void;
   updateFacility: (id: string, f: Partial<Facility>) => void;
@@ -61,6 +65,8 @@ function bootstrap(): ClubState {
       },
     ],
     prefs: { dark: false, largeText: false },
+    activeRole: null,
+    activeMemberId: null,
   };
 }
 
@@ -118,8 +124,9 @@ export function ClubProvider({ children }: { children: ReactNode }) {
     const set = (fn: (s: ClubState) => ClubState) => setState((s) => fn(s));
     return {
       ...state,
-      saveOwner: (o) => set((s) => ({ ...s, owner: o })),
+      saveOwner: (o) => set((s) => ({ ...s, owner: o, activeRole: "owner" })),
       resetOwner: () => set(() => bootstrap()),
+      switchRole: (role, memberId = null) => set((s) => ({ ...s, activeRole: role, activeMemberId: memberId })),
       // Facilities
       addFacility: (f) => set((s) => ({ ...s, facilities: [...s.facilities, { ...f, id: "f-" + Date.now() }] })),
       updateFacility: (id, updates) => set((s) => ({

@@ -9,13 +9,16 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ClubLandingRouteImport } from './routes/club-landing'
 import { Route as ClubRouteImport } from './routes/club'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ClubIndexRouteImport } from './routes/club.index'
 import { Route as AppIndexRouteImport } from './routes/app.index'
+import { Route as ClubSimulatorRouteImport } from './routes/club.simulator'
 import { Route as ClubProfileRouteImport } from './routes/club.profile'
 import { Route as ClubOnboardingRouteImport } from './routes/club.onboarding'
+import { Route as ClubMemberRouteImport } from './routes/club.member'
 import { Route as ClubCommunityRouteImport } from './routes/club.community'
 import { Route as ClubCalendarRouteImport } from './routes/club.calendar'
 import { Route as ClubAiRouteImport } from './routes/club.ai'
@@ -27,9 +30,15 @@ import { Route as AppPosRouteImport } from './routes/app.pos'
 import { Route as AppMenuRouteImport } from './routes/app.menu'
 import { Route as AppKdsRouteImport } from './routes/app.kds'
 import { Route as AppInventoryRouteImport } from './routes/app.inventory'
+import { Route as AppCustomerRouteImport } from './routes/app.customer'
 import { Route as AppCrmRouteImport } from './routes/app.crm'
 import { Route as AppAiRouteImport } from './routes/app.ai'
 
+const ClubLandingRoute = ClubLandingRouteImport.update({
+  id: '/club-landing',
+  path: '/club-landing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ClubRoute = ClubRouteImport.update({
   id: '/club',
   path: '/club',
@@ -55,6 +64,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const ClubSimulatorRoute = ClubSimulatorRouteImport.update({
+  id: '/simulator',
+  path: '/simulator',
+  getParentRoute: () => ClubRoute,
+} as any)
 const ClubProfileRoute = ClubProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -63,6 +77,11 @@ const ClubProfileRoute = ClubProfileRouteImport.update({
 const ClubOnboardingRoute = ClubOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => ClubRoute,
+} as any)
+const ClubMemberRoute = ClubMemberRouteImport.update({
+  id: '/member',
+  path: '/member',
   getParentRoute: () => ClubRoute,
 } as any)
 const ClubCommunityRoute = ClubCommunityRouteImport.update({
@@ -120,6 +139,11 @@ const AppInventoryRoute = AppInventoryRouteImport.update({
   path: '/inventory',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCustomerRoute = AppCustomerRouteImport.update({
+  id: '/customer',
+  path: '/customer',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCrmRoute = AppCrmRouteImport.update({
   id: '/crm',
   path: '/crm',
@@ -135,8 +159,10 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
   '/club': typeof ClubRouteWithChildren
+  '/club-landing': typeof ClubLandingRoute
   '/app/ai': typeof AppAiRoute
   '/app/crm': typeof AppCrmRoute
+  '/app/customer': typeof AppCustomerRoute
   '/app/inventory': typeof AppInventoryRoute
   '/app/kds': typeof AppKdsRoute
   '/app/menu': typeof AppMenuRoute
@@ -148,15 +174,19 @@ export interface FileRoutesByFullPath {
   '/club/ai': typeof ClubAiRoute
   '/club/calendar': typeof ClubCalendarRoute
   '/club/community': typeof ClubCommunityRoute
+  '/club/member': typeof ClubMemberRoute
   '/club/onboarding': typeof ClubOnboardingRoute
   '/club/profile': typeof ClubProfileRoute
+  '/club/simulator': typeof ClubSimulatorRoute
   '/app/': typeof AppIndexRoute
   '/club/': typeof ClubIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/club-landing': typeof ClubLandingRoute
   '/app/ai': typeof AppAiRoute
   '/app/crm': typeof AppCrmRoute
+  '/app/customer': typeof AppCustomerRoute
   '/app/inventory': typeof AppInventoryRoute
   '/app/kds': typeof AppKdsRoute
   '/app/menu': typeof AppMenuRoute
@@ -168,8 +198,10 @@ export interface FileRoutesByTo {
   '/club/ai': typeof ClubAiRoute
   '/club/calendar': typeof ClubCalendarRoute
   '/club/community': typeof ClubCommunityRoute
+  '/club/member': typeof ClubMemberRoute
   '/club/onboarding': typeof ClubOnboardingRoute
   '/club/profile': typeof ClubProfileRoute
+  '/club/simulator': typeof ClubSimulatorRoute
   '/app': typeof AppIndexRoute
   '/club': typeof ClubIndexRoute
 }
@@ -178,8 +210,10 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
   '/club': typeof ClubRouteWithChildren
+  '/club-landing': typeof ClubLandingRoute
   '/app/ai': typeof AppAiRoute
   '/app/crm': typeof AppCrmRoute
+  '/app/customer': typeof AppCustomerRoute
   '/app/inventory': typeof AppInventoryRoute
   '/app/kds': typeof AppKdsRoute
   '/app/menu': typeof AppMenuRoute
@@ -191,8 +225,10 @@ export interface FileRoutesById {
   '/club/ai': typeof ClubAiRoute
   '/club/calendar': typeof ClubCalendarRoute
   '/club/community': typeof ClubCommunityRoute
+  '/club/member': typeof ClubMemberRoute
   '/club/onboarding': typeof ClubOnboardingRoute
   '/club/profile': typeof ClubProfileRoute
+  '/club/simulator': typeof ClubSimulatorRoute
   '/app/': typeof AppIndexRoute
   '/club/': typeof ClubIndexRoute
 }
@@ -202,8 +238,10 @@ export interface FileRouteTypes {
     | '/'
     | '/app'
     | '/club'
+    | '/club-landing'
     | '/app/ai'
     | '/app/crm'
+    | '/app/customer'
     | '/app/inventory'
     | '/app/kds'
     | '/app/menu'
@@ -215,15 +253,19 @@ export interface FileRouteTypes {
     | '/club/ai'
     | '/club/calendar'
     | '/club/community'
+    | '/club/member'
     | '/club/onboarding'
     | '/club/profile'
+    | '/club/simulator'
     | '/app/'
     | '/club/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/club-landing'
     | '/app/ai'
     | '/app/crm'
+    | '/app/customer'
     | '/app/inventory'
     | '/app/kds'
     | '/app/menu'
@@ -235,8 +277,10 @@ export interface FileRouteTypes {
     | '/club/ai'
     | '/club/calendar'
     | '/club/community'
+    | '/club/member'
     | '/club/onboarding'
     | '/club/profile'
+    | '/club/simulator'
     | '/app'
     | '/club'
   id:
@@ -244,8 +288,10 @@ export interface FileRouteTypes {
     | '/'
     | '/app'
     | '/club'
+    | '/club-landing'
     | '/app/ai'
     | '/app/crm'
+    | '/app/customer'
     | '/app/inventory'
     | '/app/kds'
     | '/app/menu'
@@ -257,8 +303,10 @@ export interface FileRouteTypes {
     | '/club/ai'
     | '/club/calendar'
     | '/club/community'
+    | '/club/member'
     | '/club/onboarding'
     | '/club/profile'
+    | '/club/simulator'
     | '/app/'
     | '/club/'
   fileRoutesById: FileRoutesById
@@ -267,10 +315,18 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   ClubRoute: typeof ClubRouteWithChildren
+  ClubLandingRoute: typeof ClubLandingRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/club-landing': {
+      id: '/club-landing'
+      path: '/club-landing'
+      fullPath: '/club-landing'
+      preLoaderRoute: typeof ClubLandingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/club': {
       id: '/club'
       path: '/club'
@@ -306,6 +362,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/club/simulator': {
+      id: '/club/simulator'
+      path: '/simulator'
+      fullPath: '/club/simulator'
+      preLoaderRoute: typeof ClubSimulatorRouteImport
+      parentRoute: typeof ClubRoute
+    }
     '/club/profile': {
       id: '/club/profile'
       path: '/profile'
@@ -318,6 +381,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/club/onboarding'
       preLoaderRoute: typeof ClubOnboardingRouteImport
+      parentRoute: typeof ClubRoute
+    }
+    '/club/member': {
+      id: '/club/member'
+      path: '/member'
+      fullPath: '/club/member'
+      preLoaderRoute: typeof ClubMemberRouteImport
       parentRoute: typeof ClubRoute
     }
     '/club/community': {
@@ -397,6 +467,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppInventoryRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/customer': {
+      id: '/app/customer'
+      path: '/customer'
+      fullPath: '/app/customer'
+      preLoaderRoute: typeof AppCustomerRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/crm': {
       id: '/app/crm'
       path: '/crm'
@@ -417,6 +494,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAiRoute: typeof AppAiRoute
   AppCrmRoute: typeof AppCrmRoute
+  AppCustomerRoute: typeof AppCustomerRoute
   AppInventoryRoute: typeof AppInventoryRoute
   AppKdsRoute: typeof AppKdsRoute
   AppMenuRoute: typeof AppMenuRoute
@@ -430,6 +508,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAiRoute: AppAiRoute,
   AppCrmRoute: AppCrmRoute,
+  AppCustomerRoute: AppCustomerRoute,
   AppInventoryRoute: AppInventoryRoute,
   AppKdsRoute: AppKdsRoute,
   AppMenuRoute: AppMenuRoute,
@@ -447,8 +526,10 @@ interface ClubRouteChildren {
   ClubAiRoute: typeof ClubAiRoute
   ClubCalendarRoute: typeof ClubCalendarRoute
   ClubCommunityRoute: typeof ClubCommunityRoute
+  ClubMemberRoute: typeof ClubMemberRoute
   ClubOnboardingRoute: typeof ClubOnboardingRoute
   ClubProfileRoute: typeof ClubProfileRoute
+  ClubSimulatorRoute: typeof ClubSimulatorRoute
   ClubIndexRoute: typeof ClubIndexRoute
 }
 
@@ -457,8 +538,10 @@ const ClubRouteChildren: ClubRouteChildren = {
   ClubAiRoute: ClubAiRoute,
   ClubCalendarRoute: ClubCalendarRoute,
   ClubCommunityRoute: ClubCommunityRoute,
+  ClubMemberRoute: ClubMemberRoute,
   ClubOnboardingRoute: ClubOnboardingRoute,
   ClubProfileRoute: ClubProfileRoute,
+  ClubSimulatorRoute: ClubSimulatorRoute,
   ClubIndexRoute: ClubIndexRoute,
 }
 
@@ -468,6 +551,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   ClubRoute: ClubRouteWithChildren,
+  ClubLandingRoute: ClubLandingRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

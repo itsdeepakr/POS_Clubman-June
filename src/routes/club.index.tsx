@@ -6,6 +6,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useClub } from "@/lib/club-store";
 import { inr, isToday, formatDate } from "@/lib/club-data";
 import { CalendarDays, Users, IndianRupee, TrendingUp, Plus, ArrowRight } from "lucide-react";
+import { EmojiIcon } from "@/components/emoji-icon";
 
 export const Route = createFileRoute("/club/")({
   component: ClubDashboard,
@@ -45,9 +46,9 @@ function ClubDashboard() {
       {/* Pending Dues Alert */}
       {pendingDues > 0 && (
         <section className="mx-4 mt-3">
-          <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 flex items-center gap-2">
-            <IndianRupee className="w-4 h-4 text-amber-600 shrink-0"/>
-            <p className="text-sm"><span className="font-semibold">{inr(pendingDues)}</span> in pending member dues</p>
+          <div className="bg-warning/10 border border-warning/30 rounded-xl p-3 flex items-center gap-2">
+            <IndianRupee className="w-4 h-4 text-warning-foreground shrink-0"/>
+            <p className="text-sm text-foreground"><span className="font-semibold">{inr(pendingDues)}</span> in pending member dues</p>
           </div>
         </section>
       )}
@@ -71,11 +72,13 @@ function ClubDashboard() {
           {facilities.filter((f) => f.active).map((f) => {
             const fBookings = todayBookings.filter((b) => b.facilityId === f.id);
             return (
-              <div key={f.id} className="shrink-0 w-28 bg-card border border-border rounded-xl p-3 text-center">
-                <div className="text-2xl">{f.emoji}</div>
+              <div key={f.id} className="shrink-0 w-32 bg-card border border-border rounded-xl p-3 text-center flex flex-col justify-between min-h-[96px]">
+                <div className="h-8 flex items-center justify-center">
+                  <EmojiIcon emoji={f.emoji} className="w-5 h-5 text-primary" />
+                </div>
                 <div className="text-xs font-semibold mt-1 truncate">{f.name}</div>
-                <div className="text-[10px] text-muted-foreground">{fBookings.length} today</div>
-                <div className="text-[10px] font-semibold text-primary mt-0.5">{inr(f.rate)}/{f.slotUnit}</div>
+                <div className="text-xs text-muted-foreground">{fBookings.length} today</div>
+                <div className="text-xs font-semibold text-primary mt-0.5">{inr(f.rate)}/{f.slotUnit}</div>
               </div>
             );
           })}
@@ -93,11 +96,13 @@ function ClubDashboard() {
             const fac = facilities.find((f) => f.id === b.facilityId);
             return (
               <div key={b.id} className="bg-card border border-border rounded-xl p-3 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-muted grid place-items-center text-xl shrink-0">{fac?.emoji ?? "📋"}</div>
+                <div className="w-10 h-10 rounded-lg bg-muted grid place-items-center shrink-0">
+                  <EmojiIcon emoji={fac?.emoji ?? "📋"} className="w-5 h-5 text-primary" />
+                </div>
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold text-sm truncate">{b.guestName}</div>
                   <div className="text-xs text-muted-foreground">{fac?.name} · {b.timeSlot}</div>
-                  <div className="text-[10px] text-muted-foreground">{isToday(b.date) ? "Today" : formatDate(b.date)}</div>
+                  <div className="text-xs text-muted-foreground">{isToday(b.date) ? "Today" : formatDate(b.date)}</div>
                 </div>
                 <div className="text-right shrink-0">
                   <div className="text-sm font-bold text-primary">{inr(b.amount)}</div>
@@ -119,7 +124,7 @@ function StatCard({ icon, label, value, accent }: { icon: React.ReactNode; label
     <div className={`rounded-xl p-3 ${accent ? "bg-primary text-primary-foreground" : "bg-card border border-border"}`}>
       <div className="flex items-center gap-1.5 mb-1">
         {icon}
-        <span className={`text-[10px] uppercase tracking-wider font-semibold ${accent ? "opacity-80" : "text-muted-foreground"}`}>{label}</span>
+        <span className={`text-xs uppercase tracking-wider font-semibold ${accent ? "opacity-80" : "text-muted-foreground"}`}>{label}</span>
       </div>
       <div className="font-display font-bold text-lg">{value}</div>
     </div>

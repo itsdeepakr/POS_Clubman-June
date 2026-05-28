@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 import { RaktixProvider } from "@/lib/raktix-store";
-import { LayoutDashboard, ShoppingCart, ChefHat, UtensilsCrossed, Boxes, Users, BarChart3, Sparkles, CreditCard, Settings, Trophy, Menu, X, MoreHorizontal } from "lucide-react";
+import { LayoutDashboard, ShoppingCart, ChefHat, UtensilsCrossed, Boxes, Users, BarChart3, Sparkles, CreditCard, Settings, Trophy, Menu, X, MoreHorizontal, QrCode } from "lucide-react";
 
 export const Route = createFileRoute("/app")({
   head: () => ({
@@ -16,6 +16,7 @@ export const Route = createFileRoute("/app")({
 const NAV: { to: string; label: string; icon: typeof LayoutDashboard; exact?: boolean }[] = [
   { to: "/app", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/app/pos", label: "POS Billing", icon: ShoppingCart },
+  { to: "/app/customer", label: "Self-Order", icon: QrCode },
   { to: "/app/kds", label: "Kitchen", icon: ChefHat },
   { to: "/app/menu", label: "Menu", icon: UtensilsCrossed },
   { to: "/app/inventory", label: "Inventory", icon: Boxes },

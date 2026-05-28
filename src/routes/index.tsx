@@ -19,7 +19,7 @@ function AppChooser() {
   return (
     <div className="min-h-dvh bg-background text-foreground flex flex-col items-center justify-center p-6">
       <div className="w-16 h-16 rounded-2xl bg-primary-gradient grid place-items-center font-display font-bold text-2xl text-primary-foreground mb-4 shadow-elegant">R</div>
-      <h1 className="font-display text-3xl font-bold">RAKTIX</h1>
+      <h1 className="font-display text-3xl font-bold">Raktix ClubMan</h1>
       <p className="text-sm text-muted-foreground mt-1 mb-8">Choose your workspace</p>
       <div className="w-full max-w-xs space-y-3">
         <Link to="/app" className="flex items-center gap-4 w-full p-5 rounded-2xl border-2 border-border bg-card hover:border-primary transition active:scale-[0.98] shadow-soft">
@@ -105,7 +105,7 @@ function Hero() {
             <Link to="/app" className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-primary-gradient text-primary-foreground font-semibold shadow-elegant hover:opacity-95">
               Launch POS Demo <ArrowRight className="w-4 h-4"/>
             </Link>
-            <Link to="/club" className="inline-flex items-center gap-2 px-6 py-3 rounded-md border border-border bg-card font-semibold hover:border-primary transition">
+            <Link to="/club-landing" className="inline-flex items-center gap-2 px-6 py-3 rounded-md border border-border bg-card font-semibold hover:border-primary transition">
               Open Club App <Sparkles className="w-4 h-4"/>
             </Link>
           </div>

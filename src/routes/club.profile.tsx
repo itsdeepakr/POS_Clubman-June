@@ -1,19 +1,20 @@
 /**
  * Club Settings — owner profile, facility management, preferences, reset.
  */
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useClub } from "@/lib/club-store";
 import { inr, SEED_FACILITIES, type Facility, type FacilityType } from "@/lib/club-data";
-import { Sun, Moon, Type, LogOut, Plus, X, Check, Edit3, Trash2, Building2, Settings } from "lucide-react";
+import { Sun, Moon, Type, LogOut, Plus, X, Check, Edit3, Trash2, Building2, Settings, Users } from "lucide-react";
 import { toast } from "sonner";
+import { EmojiIcon } from "@/components/emoji-icon";
 
 export const Route = createFileRoute("/club/profile")({
   component: ClubSettings,
 });
 
 function ClubSettings() {
-  const { owner, facilities, prefs, togglePref, addFacility, updateFacility, deleteFacility, resetOwner } = useClub();
+  const { owner, facilities, prefs, togglePref, addFacility, updateFacility, deleteFacility, resetOwner, switchRole } = useClub();
   const [showAddFacility, setShowAddFacility] = useState(false);
   const [editFacId, setEditFacId] = useState<string | null>(null);
 
@@ -49,6 +50,21 @@ function ClubSettings() {
         </div>
       </section>
 
+      {/* Simulation Hub */}
+      <section className="mx-4 mt-3 p-4 rounded-2xl bg-card border border-border space-y-3">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Simulators & Portals</h3>
+        <p className="text-xs text-muted-foreground leading-normal">
+          Experience Raktix ClubMan from a member's perspective. Test facility bookings, register guest turnstile passes, and settle ledger dues.
+        </p>
+        <Link
+          to="/club/member"
+          className="w-full py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-xs flex items-center justify-center gap-2 active:scale-95 transition shadow-elegant"
+        >
+          <Users className="w-4 h-4" />
+          <span>Open Member Portal</span>
+        </Link>
+      </section>
+
       {/* Facility Management */}
       <section className="px-4 mt-5">
         <div className="flex items-center justify-between mb-2">
@@ -63,7 +79,9 @@ function ClubSettings() {
         <div className="space-y-2">
           {facilities.map((f) => (
             <div key={f.id} className={`bg-card border border-border rounded-xl p-3 flex items-center gap-3 ${!f.active ? "opacity-50" : ""}`}>
-              <div className="w-10 h-10 rounded-lg bg-muted grid place-items-center text-xl shrink-0">{f.emoji}</div>
+              <div className="w-10 h-10 rounded-lg bg-muted grid place-items-center shrink-0">
+                <EmojiIcon emoji={f.emoji} className="w-5 h-5 text-primary" />
+              </div>
               <div className="min-w-0 flex-1">
                 <div className="font-semibold text-sm">{f.name}</div>
                 <div className="text-xs text-muted-foreground">{inr(f.rate)}/{f.slotUnit} · cap {f.capacity}</div>
@@ -71,7 +89,7 @@ function ClubSettings() {
               <div className="flex gap-1 shrink-0">
                 <button
                   onClick={() => { updateFacility(f.id, { active: !f.active }); toast(f.active ? "Facility disabled" : "Facility enabled"); }}
-                  className={`px-2 py-1 rounded text-[10px] font-bold ${f.active ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}
+                  className={`px-2.5 py-1 rounded text-xs font-bold transition-colors ${f.active ? "bg-success/20 text-success border border-success/30" : "bg-destructive/20 text-destructive border border-destructive/30"}`}
                 >
                   {f.active ? "ON" : "OFF"}
                 </button>
@@ -93,12 +111,21 @@ function ClubSettings() {
         </div>
       </section>
 
-      <section className="px-4 mt-6 pb-6">
+      <section className="px-4 mt-6 pb-6 space-y-2">
+        <button
+          onClick={() => {
+            switchRole(null);
+            toast.success("Logged out from admin session");
+          }}
+          className="w-full py-3 rounded-2xl bg-muted hover:bg-card border border-border text-foreground font-semibold text-sm flex items-center justify-center gap-2 active:scale-95 transition"
+        >
+          <LogOut className="w-4 h-4 text-primary"/> Logout of Admin Session
+        </button>
         <button
           onClick={() => { resetOwner(); toast("All data reset — setup will restart"); }}
-          className="w-full py-3 rounded-2xl bg-muted text-muted-foreground font-semibold text-sm flex items-center justify-center gap-2"
+          className="w-full py-3 rounded-2xl bg-destructive/10 hover:bg-destructive/20 text-destructive border border-destructive/20 font-semibold text-sm flex items-center justify-center gap-2 active:scale-95 transition"
         >
-          <LogOut className="w-4 h-4"/> Reset & Start Over
+          <X className="w-4 h-4"/> Reset & Start Over
         </button>
       </section>
 
@@ -173,31 +200,32 @@ function FacilityForm({ title, initial, onClose, onSave, onDelete }: {
 
           <div className="space-y-3">
             <div>
-              <label className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">Facility Name</label>
+              <label className="text-xs uppercase tracking-wider font-semibold text-muted-foreground">Facility Name</label>
               <input type="text" inputMode="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
                 onFocus={(e) => e.target.scrollIntoView({ behavior: "smooth", block: "center" })}
                 placeholder="e.g. Tennis Court 2"
                 className="mt-1 w-full px-3 py-2.5 rounded-xl bg-muted border border-border text-sm focus:outline-none focus:ring-2 focus:ring-ring"/>
             </div>
             <div>
-              <label className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">Type</label>
+              <label className="text-xs uppercase tracking-wider font-semibold text-muted-foreground">Type</label>
               <div className="grid grid-cols-4 gap-1.5 mt-1">
                 {FAC_TYPES.map((t) => (
                   <button key={t} type="button" onClick={() => setForm({ ...form, type: t, emoji: FAC_EMOJIS[t] })}
-                    className={`py-1.5 rounded-lg text-[10px] font-semibold border transition ${form.type === t ? "border-primary bg-primary/5 text-primary" : "border-border"}`}>
-                    {FAC_EMOJIS[t]} {t}
+                    className={`py-1.5 px-1 rounded-lg text-[10px] font-semibold border flex items-center justify-center gap-1 transition ${form.type === t ? "border-primary bg-primary/5 text-primary" : "border-border"}`}>
+                    <EmojiIcon emoji={FAC_EMOJIS[t]} className="w-3.5 h-3.5" />
+                    <span>{t}</span>
                   </button>
                 ))}
               </div>
             </div>
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <label className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">Rate (₹)</label>
+                <label className="text-xs uppercase tracking-wider font-semibold text-muted-foreground">Rate (₹)</label>
                 <input type="number" inputMode="numeric" value={form.rate} onChange={(e) => setForm({ ...form, rate: Math.max(0, Number(e.target.value) || 0) })}
                   className="mt-1 w-full px-3 py-2.5 rounded-xl bg-muted border border-border text-sm focus:outline-none focus:ring-2 focus:ring-ring"/>
               </div>
               <div>
-                <label className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">Per</label>
+                <label className="text-xs uppercase tracking-wider font-semibold text-muted-foreground">Per</label>
                 <select value={form.slotUnit} onChange={(e) => setForm({ ...form, slotUnit: e.target.value as any })}
                   className="mt-1 w-full px-3 py-2.5 rounded-xl bg-muted border border-border text-sm focus:outline-none focus:ring-2 focus:ring-ring">
                   <option value="hour">Hour</option>
@@ -206,13 +234,13 @@ function FacilityForm({ title, initial, onClose, onSave, onDelete }: {
                 </select>
               </div>
               <div>
-                <label className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">Capacity</label>
+                <label className="text-xs uppercase tracking-wider font-semibold text-muted-foreground">Capacity</label>
                 <input type="number" inputMode="numeric" value={form.capacity} onChange={(e) => setForm({ ...form, capacity: Math.max(1, Number(e.target.value) || 1) })}
                   className="mt-1 w-full px-3 py-2.5 rounded-xl bg-muted border border-border text-sm focus:outline-none focus:ring-2 focus:ring-ring"/>
               </div>
             </div>
             <div>
-              <label className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">Description</label>
+              <label className="text-xs uppercase tracking-wider font-semibold text-muted-foreground">Description</label>
               <input type="text" inputMode="text" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}
                 onFocus={(e) => e.target.scrollIntoView({ behavior: "smooth", block: "center" })}
                 placeholder="Short description..."
@@ -226,7 +254,7 @@ function FacilityForm({ title, initial, onClose, onSave, onDelete }: {
 
             {onDelete && (
               <button type="button" onClick={onDelete}
-                className="w-full py-2.5 rounded-xl bg-muted text-red-500 font-semibold text-sm flex items-center justify-center gap-2">
+                className="w-full py-2.5 rounded-xl bg-muted text-destructive hover:bg-destructive/10 font-semibold text-sm flex items-center justify-center gap-2 transition-colors">
                 <Trash2 className="w-3.5 h-3.5"/> Remove Facility
               </button>
             )}

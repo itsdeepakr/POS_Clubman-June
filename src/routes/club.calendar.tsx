@@ -6,8 +6,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useClub } from "@/lib/club-store";
 import { inr, formatDate, isToday, TIME_SLOTS, type Facility } from "@/lib/club-data";
-import { Plus, X, Check, Ban, Calendar, Search } from "lucide-react";
+import { Plus, X, Check, Ban, Calendar, Search, Phone, FileText } from "lucide-react";
 import { toast } from "sonner";
+import { EmojiIcon } from "@/components/emoji-icon";
 
 export const Route = createFileRoute("/club/calendar")({
   component: BookingsManager,
@@ -71,9 +72,10 @@ function BookingsManager() {
             <button
               key={f.id}
               onClick={() => setFacilityFilter(f.id)}
-              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${facilityFilter === f.id ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
+              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition ${facilityFilter === f.id ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
             >
-              {f.emoji} {f.name}
+              <EmojiIcon emoji={f.emoji} className="w-3.5 h-3.5" />
+              <span>{f.name}</span>
             </button>
           ))}
         </div>
@@ -89,21 +91,23 @@ function BookingsManager() {
               {grouped[date].map((b) => {
                 const fac = facilities.find((f) => f.id === b.facilityId);
                 return (
-                  <div key={b.id} className={`bg-card border rounded-xl p-3 ${b.status === "cancelled" ? "border-border opacity-50" : b.status === "completed" ? "border-green-200 bg-green-50/30" : "border-border"}`}>
+                  <div key={b.id} className={`bg-card border rounded-xl p-3 ${b.status === "cancelled" ? "border-border opacity-50" : b.status === "completed" ? "border-success/20 bg-success/10" : "border-border"}`}>
                     <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-muted grid place-items-center text-xl shrink-0">{fac?.emoji ?? "📋"}</div>
+                      <div className="w-10 h-10 rounded-lg bg-muted grid place-items-center shrink-0">
+                        <EmojiIcon emoji={fac?.emoji ?? "📋"} className="w-5 h-5 text-primary" />
+                      </div>
                       <div className="min-w-0 flex-1">
                         <div className="font-semibold text-sm">{b.guestName}</div>
                         <div className="text-xs text-muted-foreground">{fac?.name} · {b.timeSlot}</div>
-                        {b.guestPhone && <div className="text-[10px] text-muted-foreground">📞 {b.guestPhone}</div>}
-                        {b.notes && <div className="text-[10px] text-muted-foreground mt-0.5">📝 {b.notes}</div>}
+                        {b.guestPhone && <div className="text-[10px] text-muted-foreground flex items-center gap-1 mt-0.5"><Phone className="w-3 h-3 text-muted-foreground" /> {b.guestPhone}</div>}
+                        {b.notes && <div className="text-[10px] text-muted-foreground flex items-center gap-1 mt-0.5"><FileText className="w-3 h-3 text-muted-foreground" /> {b.notes}</div>}
                       </div>
                       <div className="text-right shrink-0">
                         <div className="text-sm font-bold">{inr(b.amount)}</div>
-                        <span className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full ${
-                          b.status === "confirmed" ? "bg-blue-100 text-blue-700" :
-                          b.status === "completed" ? "bg-green-100 text-green-700" :
-                          "bg-red-100 text-red-700"
+                        <span className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${
+                          b.status === "confirmed" ? "bg-primary/10 text-primary border-primary/20" :
+                          b.status === "completed" ? "bg-success/20 text-success border-success/30" :
+                          "bg-destructive/20 text-destructive border-destructive/30"
                         }`}>{b.status}</span>
                       </div>
                     </div>
@@ -111,7 +115,7 @@ function BookingsManager() {
                       <div className="flex gap-2 mt-2 pt-2 border-t border-border">
                         <button
                           onClick={() => { completeBooking(b.id); toast.success("Booking completed"); }}
-                          className="flex-1 py-1.5 rounded-lg bg-green-600 text-white text-xs font-semibold flex items-center justify-center gap-1"
+                          className="flex-1 py-1.5 rounded-lg bg-success hover:bg-success/90 text-success-foreground text-xs font-semibold flex items-center justify-center gap-1 transition"
                         >
                           <Check className="w-3 h-3"/> Done
                         </button>
@@ -180,7 +184,7 @@ function AddBookingSheet({ facilities, onClose, onAdd }: {
                 className="mt-1 w-full px-3 py-2.5 rounded-xl bg-muted border border-border text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 {facilities.filter((f) => f.active).map((f) => (
-                  <option key={f.id} value={f.id}>{f.emoji} {f.name} — {inr(f.rate)}/{f.slotUnit}</option>
+                  <option key={f.id} value={f.id}>{f.name} — {inr(f.rate)}/{f.slotUnit}</option>
                 ))}
               </select>
             </div>

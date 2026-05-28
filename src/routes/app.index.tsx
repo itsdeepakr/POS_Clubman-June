@@ -15,6 +15,8 @@ function Dashboard() {
   const live = orders.filter(o => o.status === "kitchen" || o.status === "ready").length;
   const lowStock = inventory.filter(i => i.stock <= i.reorder);
 
+  const pendingCustomerOrders = orders.filter(o => o.status === "open");
+
   const stats = [
     { label: "Revenue Today", value: inr(revenueToday), sub: `${paidToday.length} bills`, icon: TrendingUp, accent: "text-success" },
     { label: "Live Orders", value: live, sub: "in kitchen + ready", icon: ChefHat, accent: "text-primary" },
@@ -38,6 +40,18 @@ function Dashboard() {
           New Order <ArrowUpRight className="w-4 h-4" />
         </Link>
       </header>
+
+      {pendingCustomerOrders.length > 0 && (
+        <div className="bg-warning/10 border border-warning/30 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 animate-pulse">
+          <div>
+            <span className="text-[10px] text-warning-foreground font-extrabold uppercase tracking-wider block">Waiter Verification Desk</span>
+            <div className="text-sm font-bold text-foreground mt-0.5">{pendingCustomerOrders.length} self-order(s) waiting for Captain verification.</div>
+          </div>
+          <Link to="/app/customer" className="px-3.5 py-1.5 bg-warning text-warning-foreground rounded-lg text-xs font-bold shrink-0 self-start sm:self-auto hover:opacity-90 transition">
+            Verify Orders
+          </Link>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((s) => (

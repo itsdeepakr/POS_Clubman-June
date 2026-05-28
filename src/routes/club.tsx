@@ -5,12 +5,12 @@
 import { createFileRoute, Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { ClubProvider, useClub } from "@/lib/club-store";
-import { Home, CalendarDays, Users, Settings, Sparkles } from "lucide-react";
+import { Home, CalendarDays, Users, Settings, Sparkles, Cpu } from "lucide-react";
 
 export const Route = createFileRoute("/club")({
   head: () => ({
     meta: [
-      { title: "Raktix Club — Facility & Booking Management" },
+      { title: "Raktix ClubMan — Enterprise Club Operations" },
       { name: "description", content: "Club owner app: manage facility bookings, members, pool, rooms, courts, games. All in ₹." },
     ],
   }),
@@ -28,18 +28,25 @@ function ClubLayout() {
 function Phone() {
   const loc = useLocation();
   const nav = useNavigate();
-  const { owner } = useClub();
+  const { owner, activeRole } = useClub();
 
   useEffect(() => {
     const isOnboarding = loc.pathname.startsWith("/club/onboarding");
-    if (!owner && !isOnboarding) {
+    const isSimulator = loc.pathname.startsWith("/club/simulator");
+    if (!owner && !isOnboarding && !isSimulator) {
       nav({ to: "/club/onboarding" });
+    } else if (owner && activeRole === "member" && !loc.pathname.startsWith("/club/member") && !isSimulator) {
+      nav({ to: "/club/member" });
+    } else if (owner && activeRole === "owner" && loc.pathname.startsWith("/club/member") && !isSimulator) {
+      nav({ to: "/club" });
     }
-  }, [owner, loc.pathname, nav]);
+  }, [owner, activeRole, loc.pathname, nav]);
 
   const isImmersive =
     loc.pathname.startsWith("/club/onboarding") ||
-    loc.pathname.startsWith("/club/ai");
+    loc.pathname.startsWith("/club/ai") ||
+    loc.pathname.startsWith("/club/member") ||
+    loc.pathname.startsWith("/club/simulator");
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -56,10 +63,10 @@ function Phone() {
 
 function BottomTabs() {
   const loc = useLocation();
-  const tabs: { to: "/club" | "/club/calendar" | "/club/community" | "/club/profile"; label: string; icon: typeof Home; exact?: boolean }[] = [
+  const tabs: { to: "/club" | "/club/calendar" | "/club/admin" | "/club/community" | "/club/profile"; label: string; icon: typeof Home; exact?: boolean }[] = [
     { to: "/club", label: "Dashboard", icon: Home, exact: true },
     { to: "/club/calendar", label: "Bookings", icon: CalendarDays },
-    { to: "/club/community", label: "Members", icon: Users },
+    { to: "/club/admin", label: "Control Hub", icon: Cpu },
     { to: "/club/profile", label: "Settings", icon: Settings },
   ];
   return (

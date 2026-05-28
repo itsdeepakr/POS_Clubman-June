@@ -8,7 +8,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useClub } from "@/lib/club-store";
 import { SEED_FACILITIES, type FacilityType } from "@/lib/club-data";
-import { ArrowLeft, ArrowRight, Building2, User, Mail, Phone, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, User, Mail, Phone, Check, Cpu } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/club/onboarding")({
@@ -26,7 +26,9 @@ const CLUB_TYPES = [
 
 function Onboarding() {
   const nav = useNavigate();
-  const { saveOwner } = useClub();
+  const { saveOwner, members, switchRole } = useClub();
+  const [showGate, setShowGate] = useState(true);
+  const [selectedMemberId, setSelectedMemberId] = useState("m3");
   const [step, setStep] = useState(0);
   const [data, setData] = useState({
     name: "",
@@ -53,6 +55,146 @@ function Onboarding() {
     toast.success("Club setup complete!", { description: "Your dashboard is ready. Add bookings, manage members." });
     nav({ to: "/club" });
   };
+
+  if (showGate) {
+    return (
+      <div className="flex flex-col min-h-screen bg-background justify-between p-6">
+        <div className="flex flex-col items-center text-center mt-8">
+          <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center text-white text-3xl font-extrabold shadow-elegant mb-4">R</div>
+          <h1 className="font-display text-2xl font-black tracking-tight text-foreground">Raktix ClubMan</h1>
+          <p className="text-xs text-muted-foreground max-w-xs mt-1">
+            Enterprise Indian Club Operations ERP & Client Member Self-Service Portal
+          </p>
+        </div>
+
+        <div className="my-auto space-y-5">
+          {/* Card 1: Member Access */}
+          <div className="p-5 rounded-3xl bg-card border border-border space-y-3.5 shadow-elegant">
+            <div className="space-y-0.5">
+              <span className="text-[10px] text-primary font-bold uppercase tracking-wider block">Client Gateway</span>
+              <h2 className="text-base font-extrabold text-foreground">Enter Member Portal</h2>
+              <p className="text-[11px] text-muted-foreground">
+                Experience facility bookings, guest turnstile pass registrations, and ledger balance UPI pay sheets.
+              </p>
+            </div>
+            
+            <div className="space-y-2">
+              <label className="text-[9px] uppercase tracking-wider font-extrabold text-muted-foreground block">Select simulated member account</label>
+              <select
+                value={selectedMemberId}
+                onChange={(e) => setSelectedMemberId(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-xl bg-muted border border-input text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              >
+                {members.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name} ({m.membershipType} · {m.dues > 0 ? `Dues ₹${m.dues}` : "Clear"})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                saveOwner({
+                  id: "owner-demo",
+                  name: "Deepak Sharma",
+                  email: "deepak@raktix.in",
+                  phone: "+91 98765 43210",
+                  clubName: "Greenfield Sports Club",
+                  clubType: "Sports Club",
+                  setupAt: Date.now(),
+                });
+                switchRole("member", selectedMemberId);
+                toast.success(`Welcome back, ${members.find(m => m.id === selectedMemberId)?.name || "Member"}!`);
+                nav({ to: "/club/member" });
+              }}
+              className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold text-xs flex items-center justify-center gap-2 shadow-elegant active:scale-[0.98] transition"
+            >
+              <User className="w-4 h-4"/> Sign In as Member
+            </button>
+          </div>
+
+          {/* Card 2: Admin Access */}
+          <div className="p-5 rounded-3xl bg-card border border-border space-y-3.5 shadow-elegant">
+            <div className="space-y-0.5">
+              <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider block">Staff Operations</span>
+              <h2 className="text-base font-extrabold text-foreground">Club Owner Console</h2>
+              <p className="text-[11px] text-muted-foreground">
+                Manage members, calendar reservations, billing ledgers, and AI turnstile metrics.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  saveOwner({
+                    id: "owner-demo",
+                    name: "Deepak Sharma",
+                    email: "deepak@raktix.in",
+                    phone: "+91 98765 43210",
+                    clubName: "Greenfield Sports Club",
+                    clubType: "Sports Club",
+                    setupAt: Date.now(),
+                  });
+                  switchRole("owner");
+                  toast.success("Logged in as Demo Administrator");
+                  nav({ to: "/club" });
+                }}
+                className="py-2.5 px-3 rounded-xl bg-muted border border-border hover:bg-card text-[11px] font-bold text-foreground flex items-center justify-center gap-1.5 transition active:scale-95"
+              >
+                <Check className="w-3.5 h-3.5 text-primary"/> Demo Login
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowGate(false)}
+                className="py-2.5 px-3 rounded-xl bg-primary text-primary-foreground text-[11px] font-bold flex items-center justify-center gap-1.5 transition active:scale-95"
+              >
+                <Building2 className="w-3.5 h-3.5"/> Setup New Club
+              </button>
+            </div>
+          </div>
+
+          {/* Card 3: Interactive Operational Sandbox */}
+          <div className="p-5 rounded-3xl bg-card border border-border space-y-3.5 shadow-elegant bg-gradient-to-br from-card to-primary/5">
+            <div className="space-y-0.5">
+              <span className="text-[10px] text-primary font-bold uppercase tracking-wider block">Developer & Client Sandbox</span>
+              <h2 className="text-base font-extrabold text-foreground">Operational Journey Sandbox</h2>
+              <p className="text-[11px] text-muted-foreground">
+                Run an interactive, unbroken simulation of the complete member lifecycle: setup, DPDP onboarding, RFID check-in, tennis booking, table self-ordering, KDS cooking, and charge-to-ledger bill payments!
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                saveOwner({
+                  id: "owner-demo",
+                  name: "Deepak Sharma",
+                  email: "deepak@raktix.in",
+                  phone: "+91 98765 43210",
+                  clubName: "Greenfield Sports Club",
+                  clubType: "Sports Club",
+                  setupAt: Date.now(),
+                });
+                switchRole("owner");
+                toast.success("Sandbox initialized!");
+                nav({ to: "/club/simulator" });
+              }}
+              className="w-full py-3 rounded-xl bg-accent text-accent-foreground font-semibold text-xs flex items-center justify-center gap-2 shadow-elegant active:scale-[0.98] transition hover:opacity-95"
+            >
+              <Cpu className="w-4 h-4"/> Launch Sandbox Simulator
+            </button>
+          </div>
+        </div>
+
+        <div className="text-center">
+          <span className="text-[9px] uppercase tracking-wider font-extrabold text-muted-foreground">Raktix ClubMan · Version 2.4.0</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-background">

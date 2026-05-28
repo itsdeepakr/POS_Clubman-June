@@ -19,7 +19,7 @@ type Ctx = State & {
   setCartTable: (t: string) => void;
   setCartType: (t: Order["type"]) => void;
   clearCart: () => void;
-  placeKOT: () => string | null;
+  placeKOT: (status?: Order["status"]) => string | null;
   payOrder: (orderId: string, method: Order["paymentMethod"]) => void;
   cancelOrder: (orderId: string) => void;
   advanceKDS: (orderId: string) => void;
@@ -111,12 +111,12 @@ export function RaktixProvider({ children }: { children: ReactNode }) {
       setCartTable: (t) => set((s) => ({ ...s, cart: { ...s.cart, table: t } })),
       setCartType: (t) => set((s) => ({ ...s, cart: { ...s.cart, type: t } })),
       clearCart: () => set((s) => ({ ...s, cart: { table: s.cart.table, type: s.cart.type, items: [] } })),
-      placeKOT: () => {
+      placeKOT: (status = "kitchen") => {
         let newId: string | null = null;
         set((s) => {
           if (s.cart.items.length === 0) return s;
           newId = "o-" + Date.now();
-          const order: Order = { id: newId, table: s.cart.table, type: s.cart.type, items: s.cart.items, status: "kitchen", createdAt: Date.now() };
+          const order: Order = { id: newId, table: s.cart.table, type: s.cart.type, items: s.cart.items, status, createdAt: Date.now() };
           return { ...s, orders: [order, ...s.orders], cart: { ...s.cart, items: [] } };
         });
         return newId;
