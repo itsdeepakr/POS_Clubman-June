@@ -6,6 +6,12 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), tsconfigPaths()],
+  resolve: {
+    alias: {
+      "@tanstack/react-start": resolve(__dirname, "src/lib/react-start-mock.ts"),
+      "@/lib/ai-service": resolve(__dirname, "src/lib/ai-service-mock.ts"),
+    },
+  },
   build: {
     outDir: "dist-mobile",
     emptyOutDir: true,

@@ -73,24 +73,46 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "RAKTIX POS — AI Restaurant Operating System" },
-      { name: "description", content: "RAKTIX POS: 3-click billing, KDS, inventory, CRM, and an AI brain that protects margins. Built for Indian restaurants." },
+      { title: "RAKTIX — AI-Powered Restaurant POS & Club Management ERP" },
+      {
+        name: "description",
+        content:
+          "RAKTIX: Zero-latency POS billing, AI margin protection, live KDS, recipe-aware inventory, biometric club gates, and DPDP-compliant member vaults. Dominating Indian F&B and sports-club operations.",
+      },
       { name: "author", content: "RAKTIX" },
-      { property: "og:title", content: "RAKTIX POS — AI Restaurant Operating System" },
-      { property: "og:description", content: "RAKTIX POS: 3-click billing, KDS, inventory, CRM, and an AI brain that protects margins. Built for Indian restaurants." },
+      { property: "og:title", content: "RAKTIX — AI-Powered Restaurant POS & Club Management ERP" },
+      {
+        property: "og:description",
+        content:
+          "Zero-latency billing, AI margin protection, biometric club gates, DPDP-compliant PII vaults. Built for Indian restaurants and sports clubs.",
+      },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
-      { name: "twitter:title", content: "RAKTIX POS — AI Restaurant Operating System" },
-      { name: "twitter:description", content: "RAKTIX POS: 3-click billing, KDS, inventory, CRM, and an AI brain that protects margins. Built for Indian restaurants." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/47c3e3fc-63bc-4bd0-ab00-c07446cca355/id-preview-c730d31d--f27f73f7-9a7a-459a-b0ba-cb44a932d480.lovable.app-1778212816887.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/47c3e3fc-63bc-4bd0-ab00-c07446cca355/id-preview-c730d31d--f27f73f7-9a7a-459a-b0ba-cb44a932d480.lovable.app-1778212816887.png" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:site", content: "@RaktixHQ" },
+      { name: "twitter:title", content: "RAKTIX — AI-Powered Restaurant POS & Club Management ERP" },
+      {
+        name: "twitter:description",
+        content:
+          "Zero-latency billing, AI margin protection, biometric club gates, DPDP-compliant PII vaults. Built for Indian restaurants and sports clubs.",
+      },
+      {
+        property: "og:image",
+        content: "/raktix-logo.png",
+      },
+      {
+        name: "twitter:image",
+        content: "/raktix-logo.png",
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap",
+      },
+      { rel: "preload", href: "/raktix-logo.png", as: "image" },
     ],
   }),
   shellComponent: RootShell,

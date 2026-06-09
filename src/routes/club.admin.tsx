@@ -21,7 +21,7 @@ import {
   Check,
   Send,
   Trash2,
-  Cpu
+  Cpu,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -49,7 +49,9 @@ function ClubControlHub() {
               <h1 className="font-display font-extrabold text-lg tracking-tight text-foreground">
                 Raktix ClubMan
               </h1>
-              <p className="text-[10px] text-muted-foreground font-semibold tracking-wider uppercase">Strategic Control Hub</p>
+              <p className="text-[10px] text-muted-foreground font-semibold tracking-wider uppercase">
+                Strategic Control Hub
+              </p>
             </div>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted border border-border text-[10px] font-bold text-muted-foreground">
@@ -104,7 +106,9 @@ function FinanceWorkspace() {
   const [totalInvoice, setTotalInvoice] = useState<number>(4500);
   const [sacCode, setSacCode] = useState<string>("999723");
   const [autopayFlow, setAutopayFlow] = useState<"intent" | "collect" | "qr">("intent");
-  const [mandateStatus, setMandateStatus] = useState<"idle" | "triggered" | "banking" | "active">("idle");
+  const [mandateStatus, setMandateStatus] = useState<"idle" | "triggered" | "banking" | "active">(
+    "idle",
+  );
   const [mandateCeiling, setMandateCeiling] = useState<number>(10000);
   const [erpSyncLogs, setErpSyncLogs] = useState<string[]>([
     "System booted. Awaiting transaction...",
@@ -112,15 +116,39 @@ function FinanceWorkspace() {
 
   // GST rate map based on blueprint
   const GST_MAP: Record<string, { label: string; rate: number; rule: string }> = {
-    "999723": { label: "Gym & Fitness Memberships", rate: 0.18, rule: "Clubs claim capital ITC; consumer claims blocked under Sec 17(5)(b)." },
-    "999599": { label: "Social & Recreational Club Dues", rate: 0.18, rule: "Subject to 18% GST once aggregate club turnover exceeds threshold." },
-    "9997": { label: "Specialized Salon & Spas", rate: 0.05, rule: "Concessional 5% rate for localized wellness/spa operations." },
-    "9995": { label: "Recreational Sports Coaching", rate: 0.18, rule: "Exemptions only exist for certified direct national tournament services." },
-    "9506": { label: "Gym Equipment Assets (HSN)", rate: 0.28, rule: "Capital purchase; club claims full ITC to offset output liabilities." }
+    "999723": {
+      label: "Gym & Fitness Memberships",
+      rate: 0.18,
+      rule: "Clubs claim capital ITC; consumer claims blocked under Sec 17(5)(b).",
+    },
+    "999599": {
+      label: "Social & Recreational Club Dues",
+      rate: 0.18,
+      rule: "Subject to 18% GST once aggregate club turnover exceeds threshold.",
+    },
+    "9997": {
+      label: "Specialized Salon & Spas",
+      rate: 0.05,
+      rule: "Concessional 5% rate for localized wellness/spa operations.",
+    },
+    "9995": {
+      label: "Recreational Sports Coaching",
+      rate: 0.18,
+      rule: "Exemptions only exist for certified direct national tournament services.",
+    },
+    "9506": {
+      label: "Gym Equipment Assets (HSN)",
+      rate: 0.28,
+      rule: "Capital purchase; club claims full ITC to offset output liabilities.",
+    },
   };
 
-  const selectedCategory = GST_MAP[sacCode] || { label: "Custom", rate: 0.18, rule: "Standard rate applies." };
-  
+  const selectedCategory = GST_MAP[sacCode] || {
+    label: "Custom",
+    rate: 0.18,
+    rule: "Standard rate applies.",
+  };
+
   // Tax Calculations
   const basePrice = totalInvoice / (1 + selectedCategory.rate);
   const gstAmount = totalInvoice - basePrice;
@@ -135,7 +163,7 @@ function FinanceWorkspace() {
   const handleStartAutoPay = () => {
     setMandateStatus("triggered");
     addLog(`Initiating UPI AutoPay 2.0 ${autopayFlow.toUpperCase()} Flow...`);
-    
+
     setTimeout(() => {
       setMandateStatus("banking");
       addLog("Native intent launched. Requesting biometric AFA verification...");
@@ -146,9 +174,11 @@ function FinanceWorkspace() {
     setMandateStatus("active");
     addLog(`AutoPay Mandate active! Ref: UAM-${Math.floor(100000 + Math.random() * 900000)}`);
     toast.success("UPI AutoPay Mandate successfully established!");
-    
+
     setTimeout(() => {
-      addLog(`[ERP Sync] Invoice generated. Base: ${inr(Math.round(basePrice))}, GST: ${inr(Math.round(gstAmount))}`);
+      addLog(
+        `[ERP Sync] Invoice generated. Base: ${inr(Math.round(basePrice))}, GST: ${inr(Math.round(gstAmount))}`,
+      );
       addLog(`[Tally API] Ledger entry pushed successfully. SAC ${sacCode}`);
     }, 1000);
   };
@@ -159,10 +189,13 @@ function FinanceWorkspace() {
       <div className="p-4 rounded-2xl bg-card border border-border space-y-2">
         <div className="flex items-center gap-2">
           <CreditCard className="w-5 h-5 text-primary" />
-          <h2 className="font-display font-bold text-sm text-foreground">Unified Financial Engine</h2>
+          <h2 className="font-display font-bold text-sm text-foreground">
+            Unified Financial Engine
+          </h2>
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          Unified checkout combines age-gating, DPDP Act notices, and NPCI-compliant UPI AutoPay 2.0 mandates in one flow.
+          Unified checkout combines age-gating, DPDP Act notices, and NPCI-compliant UPI AutoPay 2.0
+          mandates in one flow.
         </p>
       </div>
 
@@ -170,12 +203,16 @@ function FinanceWorkspace() {
       <div className="p-4 rounded-2xl bg-card border border-border space-y-3">
         <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center justify-between">
           <span>GST / SAC Calculator & ERP Sync</span>
-          <span className="text-[10px] text-primary capitalize font-medium">Automatic Calculations</span>
+          <span className="text-[10px] text-primary capitalize font-medium">
+            Automatic Calculations
+          </span>
         </h3>
 
         <div className="space-y-2">
           <div>
-            <label className="text-[10px] text-muted-foreground font-bold uppercase">Total Invoice Price (₹)</label>
+            <label className="text-[10px] text-muted-foreground font-bold uppercase">
+              Total Invoice Price (₹)
+            </label>
             <input
               type="number"
               value={totalInvoice}
@@ -185,7 +222,9 @@ function FinanceWorkspace() {
           </div>
 
           <div>
-            <label className="text-[10px] text-muted-foreground font-bold uppercase">Service Category (SAC/HSN)</label>
+            <label className="text-[10px] text-muted-foreground font-bold uppercase">
+              Service Category (SAC/HSN)
+            </label>
             <select
               value={sacCode}
               onChange={(e) => setSacCode(e.target.value)}
@@ -193,7 +232,7 @@ function FinanceWorkspace() {
             >
               {Object.entries(GST_MAP).map(([code, value]) => (
                 <option key={code} value={code}>
-                  {code} — {value.label} ({(value.rate * 100)}%)
+                  {code} — {value.label} ({value.rate * 100}%)
                 </option>
               ))}
             </select>
@@ -203,12 +242,20 @@ function FinanceWorkspace() {
         {/* GST Output Cards */}
         <div className="grid grid-cols-2 gap-2 mt-2">
           <div className="p-3 rounded-xl bg-background border border-border">
-            <span className="text-[9px] text-muted-foreground font-bold uppercase block">Base Price</span>
-            <span className="text-sm font-extrabold text-foreground">{inr(Math.round(basePrice))}</span>
+            <span className="text-[9px] text-muted-foreground font-bold uppercase block">
+              Base Price
+            </span>
+            <span className="text-sm font-extrabold text-foreground">
+              {inr(Math.round(basePrice))}
+            </span>
           </div>
           <div className="p-3 rounded-xl bg-background border border-border">
-            <span className="text-[9px] text-muted-foreground font-bold uppercase block">GST ({(selectedCategory.rate * 100)}%)</span>
-            <span className="text-sm font-extrabold text-primary">{inr(Math.round(gstAmount))}</span>
+            <span className="text-[9px] text-muted-foreground font-bold uppercase block">
+              GST ({selectedCategory.rate * 100}%)
+            </span>
+            <span className="text-sm font-extrabold text-primary">
+              {inr(Math.round(gstAmount))}
+            </span>
           </div>
         </div>
 
@@ -217,14 +264,18 @@ function FinanceWorkspace() {
           <FileCheck className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
           <div>
             <p className="text-[10px] font-bold text-foreground uppercase">Input Tax Credit Rule</p>
-            <p className="text-[10px] text-muted-foreground mt-0.5 leading-relaxed">{selectedCategory.rule}</p>
+            <p className="text-[10px] text-muted-foreground mt-0.5 leading-relaxed">
+              {selectedCategory.rule}
+            </p>
           </div>
         </div>
       </div>
 
       {/* UPI AutoPay 2.0 Sandbox Flows */}
       <div className="p-4 rounded-2xl bg-card border border-border space-y-3">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">UPI AutoPay 2.0 Mandate Flows</h3>
+        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          UPI AutoPay 2.0 Mandate Flows
+        </h3>
 
         {/* Integration flow selector */}
         <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-background border border-border">
@@ -235,7 +286,10 @@ function FinanceWorkspace() {
           ].map((f) => (
             <button
               key={f.id}
-              onClick={() => { setAutopayFlow(f.id as any); setMandateStatus("idle"); }}
+              onClick={() => {
+                setAutopayFlow(f.id as any);
+                setMandateStatus("idle");
+              }}
               className={`p-2 rounded-lg text-center transition-all ${
                 autopayFlow === f.id
                   ? "bg-card text-foreground border border-border shadow-sm"
@@ -254,8 +308,12 @@ function FinanceWorkspace() {
             <>
               <Smartphone className="w-10 h-10 text-muted-foreground animate-bounce" />
               <div>
-                <p className="text-xs font-bold text-foreground">Interactive Payment Mandate Simulator</p>
-                <p className="text-[10px] text-muted-foreground mt-0.5">Test AutoPay checkout using mock mandate limits</p>
+                <p className="text-xs font-bold text-foreground">
+                  Interactive Payment Mandate Simulator
+                </p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">
+                  Test AutoPay checkout using mock mandate limits
+                </p>
               </div>
               <button
                 onClick={handleStartAutoPay}
@@ -270,20 +328,32 @@ function FinanceWorkspace() {
             <div className="space-y-2 flex flex-col items-center">
               <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
               <p className="text-xs font-bold text-foreground">Launching banking interface...</p>
-              <p className="text-[9px] text-muted-foreground">Retrieving mandate token for {inr(totalInvoice)}</p>
+              <p className="text-[9px] text-muted-foreground">
+                Retrieving mandate token for {inr(totalInvoice)}
+              </p>
             </div>
           )}
 
           {mandateStatus === "banking" && (
             <div className="p-3 bg-card border border-border rounded-xl space-y-3 w-full animate-fadeIn max-w-[280px]">
               <div className="flex items-center gap-1.5 justify-center">
-                <div className="w-6 h-6 rounded-md bg-emerald-600 flex items-center justify-center text-[10px] font-black text-white">BHIM</div>
-                <span className="text-xs font-black tracking-wider text-foreground uppercase">UPI Mandate Authorization</span>
+                <div className="w-6 h-6 rounded-md bg-emerald-600 flex items-center justify-center text-[10px] font-black text-white">
+                  BHIM
+                </div>
+                <span className="text-xs font-black tracking-wider text-foreground uppercase">
+                  UPI Mandate Authorization
+                </span>
               </div>
               <div className="text-center pt-1 border-t border-b border-border py-2">
-                <span className="text-[10px] text-muted-foreground block uppercase font-bold">Mandate Target</span>
-                <span className="text-sm font-extrabold text-foreground">RAKTIX CLUBMAN ENTERPRISE</span>
-                <span className="text-xs font-bold text-primary block mt-1">Amount: {inr(totalInvoice)} (Monthly)</span>
+                <span className="text-[10px] text-muted-foreground block uppercase font-bold">
+                  Mandate Target
+                </span>
+                <span className="text-sm font-extrabold text-foreground">
+                  RAKTIX CLUBMAN ENTERPRISE
+                </span>
+                <span className="text-xs font-bold text-primary block mt-1">
+                  Amount: {inr(totalInvoice)} (Monthly)
+                </span>
               </div>
               <div className="flex flex-col gap-1.5">
                 <button
@@ -306,8 +376,12 @@ function FinanceWorkspace() {
             <>
               <CheckCircle className="w-12 h-12 text-emerald-600 animate-scaleIn" />
               <div>
-                <p className="text-xs font-bold text-emerald-600">AutoPay Mandate Setup Verified!</p>
-                <p className="text-[9px] text-muted-foreground mt-0.5">Calculated & pushed with SAC code {sacCode}</p>
+                <p className="text-xs font-bold text-emerald-600">
+                  AutoPay Mandate Setup Verified!
+                </p>
+                <p className="text-[9px] text-muted-foreground mt-0.5">
+                  Calculated & pushed with SAC code {sacCode}
+                </p>
               </div>
               <button
                 onClick={() => setMandateStatus("idle")}
@@ -324,14 +398,18 @@ function FinanceWorkspace() {
           <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-900 text-xs flex gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <p className="leading-relaxed">
-              <strong>High-Value Transaction Alert (NPCI Rule)</strong>: Dues exceed ₹25,000. Mandate requires a one-time AFA verification step. Dues up to ₹25,000 process touchless without PIN.
+              <strong>High-Value Transaction Alert (NPCI Rule)</strong>: Dues exceed ₹25,000.
+              Mandate requires a one-time AFA verification step. Dues up to ₹25,000 process
+              touchless without PIN.
             </p>
           </div>
         ) : (
           <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 text-xs flex gap-2">
             <CheckCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <p className="leading-relaxed">
-              <strong>Touchless AutoPay Active (NPCI Rule)</strong>: Invoice amount is under ₹25,000. Dues will debit seamlessly. 24-hour pre-debit WhatsApp notices will execute automatically.
+              <strong>Touchless AutoPay Active (NPCI Rule)</strong>: Invoice amount is under
+              ₹25,000. Dues will debit seamlessly. 24-hour pre-debit WhatsApp notices will execute
+              automatically.
             </p>
           </div>
         )}
@@ -339,11 +417,15 @@ function FinanceWorkspace() {
         {/* Mandate tuning controls */}
         <div className="grid grid-cols-2 gap-2 text-xs">
           <div className="p-2.5 rounded-xl bg-background border border-border">
-            <span className="text-[9px] text-muted-foreground uppercase font-bold block mb-1">Pre-Debit Notice SLA</span>
+            <span className="text-[9px] text-muted-foreground uppercase font-bold block mb-1">
+              Pre-Debit Notice SLA
+            </span>
             <span className="font-semibold text-foreground">24-hour automated WhatsApp alert</span>
           </div>
           <div className="p-2.5 rounded-xl bg-background border border-border">
-            <span className="text-[9px] text-muted-foreground uppercase font-bold block mb-1">Max Variable Ceiling</span>
+            <span className="text-[9px] text-muted-foreground uppercase font-bold block mb-1">
+              Max Variable Ceiling
+            </span>
             <input
               type="number"
               value={mandateCeiling}
@@ -357,12 +439,25 @@ function FinanceWorkspace() {
       {/* Real-time Tally/Zoho/SAP API Sync Logs */}
       <div className="p-4 rounded-2xl bg-card border border-border space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Live Tally / SAP Sync Console</h3>
-          <span className="text-[8px] bg-background text-muted-foreground px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider">REST API Websocket</span>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            Live Tally / SAP Sync Console
+          </h3>
+          <span className="text-[8px] bg-background text-muted-foreground px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
+            REST API Websocket
+          </span>
         </div>
         <div className="bg-background border border-border rounded-xl p-3 font-mono text-[9px] text-muted-foreground space-y-1 overflow-y-auto max-h-[140px] leading-tight">
           {erpSyncLogs.map((log, idx) => (
-            <div key={idx} className={log.includes("error") ? "text-rose-600" : log.includes("Sync") ? "text-primary font-bold" : ""}>
+            <div
+              key={idx}
+              className={
+                log.includes("error")
+                  ? "text-rose-600"
+                  : log.includes("Sync")
+                    ? "text-primary font-bold"
+                    : ""
+              }
+            >
               {log}
             </div>
           ))}
@@ -383,37 +478,79 @@ function DpdpWorkspace() {
     biometric: true,
     under18: false,
   });
-  const [consentLogs, setConsentLogs] = useState<Array<{ time: string; user: string; event: string; status: string }>>([
-    { time: "2026-05-28 10:14:22", user: "m-12234", event: "Standard Consent Notice served (Rule 3)", status: "Granted" },
-    { time: "2026-05-28 10:14:25", user: "m-12234", event: "Biometric validation enclave key generated", status: "Signed" },
-  ]);
+  const [consentLogs, setConsentLogs] = useState<
+    Array<{ time: string; user: string; event: string; status: string }>
+  >(() => {
+    if (typeof window !== "undefined") {
+      const raw = localStorage.getItem("raktix-consent-logs");
+      if (raw) return JSON.parse(raw);
+    }
+    return [
+      {
+        time: "2026-05-28 10:14:22",
+        user: "m-12234",
+        event: "Standard Consent Notice served (Rule 3)",
+        status: "Granted",
+      },
+      {
+        time: "2026-05-28 10:14:25",
+        user: "m-12234",
+        event: "Biometric validation enclave key generated",
+        status: "Signed",
+      },
+    ];
+  });
   const [isBiometricEnclaveActive, setIsBiometricEnclaveActive] = useState(true);
   const [showBreachAlert, setShowBreachAlert] = useState(false);
   const [complaintTicket, setComplaintTicket] = useState({ name: "", issue: "" });
-  const [complaintLog, setComplaintLog] = useState<Array<{ id: string; name: string; issue: string; date: string; status: string }>>([
-    { id: "TKT-302", name: "Anand Sen", issue: "Request to view access audit log", date: "2026-05-27", status: "Processing" },
-    { id: "TKT-301", name: "Rina Shah", issue: "DPDP Erasure Request (Inactive member)", date: "2026-05-25", status: "Resolved (Deleted)" },
-  ]);
+  const [complaintLog, setComplaintLog] = useState<
+    Array<{ id: string; name: string; issue: string; date: string; status: string }>
+  >(() => {
+    if (typeof window !== "undefined") {
+      const raw = localStorage.getItem("raktix-grievances");
+      if (raw) return JSON.parse(raw);
+    }
+    return [
+      {
+        id: "TKT-302",
+        name: "Anand Sen",
+        issue: "Request to view access audit log",
+        date: "2026-05-27",
+        status: "Processing",
+      },
+      {
+        id: "TKT-301",
+        name: "Rina Shah",
+        issue: "DPDP Erasure Request (Inactive member)",
+        date: "2026-05-25",
+        status: "Resolved (Deleted)",
+      },
+    ];
+  });
 
   const addConsentLog = (event: string, status: string) => {
-    setConsentLogs((prev) => [
-      {
-        time: new Date().toISOString().replace("T", " ").substring(0, 19),
-        user: "m-OWNER",
-        event,
-        status,
-      },
-      ...prev,
-    ]);
+    setConsentLogs((prev) => {
+      const updated = [
+        {
+          time: new Date().toISOString().replace("T", " ").substring(0, 19),
+          user: "m-OWNER",
+          event,
+          status,
+        },
+        ...prev,
+      ];
+      localStorage.setItem("raktix-consent-logs", JSON.stringify(updated));
+      return updated;
+    });
   };
 
   const handleToggleOpt = (field: keyof typeof hasOptedIn) => {
     const updated = !hasOptedIn[field];
     setHasOptedIn((prev) => ({ ...prev, [field]: updated }));
-    
+
     addConsentLog(
       `Unbundled granular opt-in change: [${field}] toggle`,
-      updated ? "Granted (Consent)" : "Withdrawn (Opt-out)"
+      updated ? "Granted (Consent)" : "Withdrawn (Opt-out)",
     );
   };
 
@@ -435,7 +572,7 @@ function DpdpWorkspace() {
   const handleAddTicket = (e: React.FormEvent) => {
     e.preventDefault();
     if (!complaintTicket.name || !complaintTicket.issue) return;
-    
+
     const newTkt = {
       id: `TKT-${Math.floor(303 + Math.random() * 100)}`,
       name: complaintTicket.name,
@@ -444,7 +581,11 @@ function DpdpWorkspace() {
       status: "Open (7-day SLA active)",
     };
 
-    setComplaintLog((prev) => [newTkt, ...prev]);
+    setComplaintLog((prev) => {
+      const updated = [newTkt, ...prev];
+      localStorage.setItem("raktix-grievances", JSON.stringify(updated));
+      return updated;
+    });
     setComplaintTicket({ name: "", issue: "" });
     toast.success("Grievance registered. Designated DPO notified.");
   };
@@ -455,10 +596,13 @@ function DpdpWorkspace() {
       <div className="p-4 rounded-2xl bg-card border border-border space-y-2">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-5 h-5 text-primary" />
-          <h2 className="font-display font-bold text-sm text-foreground">DPDP Act 2026 Compliance</h2>
+          <h2 className="font-display font-bold text-sm text-foreground">
+            DPDP Act 2026 Compliance
+          </h2>
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          The first full year of active enforcement for the Digital Personal Data Protection (DPDP) Act in India. Protect sensitive member files locally on Android enclaves.
+          The first full year of active enforcement for the Digital Personal Data Protection (DPDP)
+          Act in India. Protect sensitive member files locally on Android enclaves.
         </p>
       </div>
 
@@ -466,23 +610,50 @@ function DpdpWorkspace() {
       <div className="p-4 rounded-2xl bg-card border border-border space-y-3">
         <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center justify-between">
           <span>Granular Opt-Ins (Rule 3 Notice)</span>
-          <span className="text-[9px] text-primary uppercase font-bold">DPDP Rule 3 Standalone</span>
+          <span className="text-[9px] text-primary uppercase font-bold">
+            DPDP Rule 3 Standalone
+          </span>
         </h3>
-        
+
         <div className="p-3 rounded-xl bg-background border border-border space-y-3">
           <p className="text-[10px] text-muted-foreground leading-normal">
-            <strong>Privacy Notice:</strong> We collect KYC Aadhaar, fingerprint signatures, and club room ledger logs solely for physical facility entry and mandatory GST calculations. You may withdraw consent at any time.
+            <strong>Privacy Notice:</strong> We collect KYC Aadhaar, fingerprint signatures, and
+            club room ledger logs solely for physical facility entry and mandatory GST calculations.
+            You may withdraw consent at any time.
           </p>
 
           <div className="space-y-2 pt-2 border-t border-border">
             {[
-              { id: "basic", label: "Mandatory Facility Access Check-In (Aadhaar & QR)", mandatory: true },
-              { id: "biometric", label: "Biometric Fingerprint Validation (Keystore Enclave)", mandatory: false },
-              { id: "guest", label: "Share Guest Ledgers with Meta/WhatsApp API Hub", mandatory: false },
-              { id: "marketing", label: "Receive Promotional Upgrades & Event Offers", mandatory: false },
-              { id: "under18", label: "Data Principal is under 18 years of age (Age Gate)", mandatory: false },
+              {
+                id: "basic",
+                label: "Mandatory Facility Access Check-In (Aadhaar & QR)",
+                mandatory: true,
+              },
+              {
+                id: "biometric",
+                label: "Biometric Fingerprint Validation (Keystore Enclave)",
+                mandatory: false,
+              },
+              {
+                id: "guest",
+                label: "Share Guest Ledgers with Meta/WhatsApp API Hub",
+                mandatory: false,
+              },
+              {
+                id: "marketing",
+                label: "Receive Promotional Upgrades & Event Offers",
+                mandatory: false,
+              },
+              {
+                id: "under18",
+                label: "Data Principal is under 18 years of age (Age Gate)",
+                mandatory: false,
+              },
             ].map((check) => (
-              <label key={check.id} className="flex items-start gap-2.5 text-[10px] text-foreground cursor-pointer select-none">
+              <label
+                key={check.id}
+                className="flex items-start gap-2.5 text-[10px] text-foreground cursor-pointer select-none"
+              >
                 <input
                   type="checkbox"
                   checked={hasOptedIn[check.id as keyof typeof hasOptedIn]}
@@ -491,7 +662,8 @@ function DpdpWorkspace() {
                   className="mt-0.5 accent-primary rounded cursor-pointer animate-scaleIn"
                 />
                 <span className="leading-tight">
-                  {check.label} {check.mandatory && <span className="text-rose-600 font-bold">(Mandatory)</span>}
+                  {check.label}{" "}
+                  {check.mandatory && <span className="text-rose-600 font-bold">(Mandatory)</span>}
                 </span>
               </label>
             ))}
@@ -503,8 +675,12 @@ function DpdpWorkspace() {
           <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-900 text-xs flex gap-2 animate-fadeIn">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <div>
-              <strong className="block uppercase tracking-wider text-[10px] mb-0.5">Parental Consent Mandatory</strong>
-              Parental or guardian verification forms must be completed. Targeted behavioral ads, user profiling, and third-party scripts have been automatically disabled for this profile.
+              <strong className="block uppercase tracking-wider text-[10px] mb-0.5">
+                Parental Consent Mandatory
+              </strong>
+              Parental or guardian verification forms must be completed. Targeted behavioral ads,
+              user profiling, and third-party scripts have been automatically disabled for this
+              profile.
             </div>
           </div>
         )}
@@ -512,7 +688,9 @@ function DpdpWorkspace() {
 
       {/* Local storage & biometric Keystore status */}
       <div className="p-4 rounded-2xl bg-card border border-border space-y-3">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Biometric & Room Storage Security</h3>
+        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          Biometric & Room Storage Security
+        </h3>
         <div className="grid grid-cols-2 gap-2">
           <div className="p-3 rounded-xl bg-background border border-border flex flex-col justify-between">
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-bold uppercase">
@@ -532,10 +710,16 @@ function DpdpWorkspace() {
             <button
               onClick={() => {
                 setIsBiometricEnclaveActive(!isBiometricEnclaveActive);
-                toast(isBiometricEnclaveActive ? "Secure enclave local verification disabled" : "Secure enclave local verification active");
+                toast(
+                  isBiometricEnclaveActive
+                    ? "Secure enclave local verification disabled"
+                    : "Secure enclave local verification active",
+                );
               }}
               className={`mt-2 px-2.5 py-1 rounded text-xs font-bold self-start transition-all ${
-                isBiometricEnclaveActive ? "bg-emerald-500/10 text-emerald-700 border border-emerald-500/20" : "bg-rose-500/10 text-rose-600 border border-rose-500/20"
+                isBiometricEnclaveActive
+                  ? "bg-emerald-500/10 text-emerald-700 border border-emerald-500/20"
+                  : "bg-rose-500/10 text-rose-600 border border-rose-500/20"
               }`}
             >
               {isBiometricEnclaveActive ? "LOCAL ENCLAVE ONLY" : "CLOUD VERIFICATION"}
@@ -546,7 +730,9 @@ function DpdpWorkspace() {
 
       {/* Data Principal Rights Portal */}
       <div className="p-4 rounded-2xl bg-card border border-border space-y-3">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Data Principal Self-Service Rights</h3>
+        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          Data Principal Self-Service Rights
+        </h3>
         <p className="text-[10px] text-muted-foreground leading-relaxed">
           Members are data principals and can request, inspect, or delete records.
         </p>
@@ -585,13 +771,23 @@ function DpdpWorkspace() {
 
       {/* Verifiable, Consent Logs */}
       <div className="p-4 rounded-2xl bg-card border border-border space-y-2">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Verifiable Consent Audit Logs</h3>
+        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          Verifiable Consent Audit Logs
+        </h3>
         <div className="bg-background border border-border rounded-xl p-3 font-mono text-[9px] text-muted-foreground space-y-2 overflow-y-auto max-h-[140px] leading-relaxed">
           {consentLogs.map((log, idx) => (
             <div key={idx} className="border-b border-border pb-1.5 last:border-0 last:pb-0">
               <div className="flex justify-between font-bold text-foreground mb-0.5">
                 <span>{log.time}</span>
-                <span className={log.status === "Withdrawn (Opt-out)" ? "text-rose-600 font-extrabold" : "text-emerald-600 font-extrabold"}>{log.status}</span>
+                <span
+                  className={
+                    log.status === "Withdrawn (Opt-out)"
+                      ? "text-rose-600 font-extrabold"
+                      : "text-emerald-600 font-extrabold"
+                  }
+                >
+                  {log.status}
+                </span>
               </div>
               <p className="text-muted-foreground">{log.event}</p>
             </div>
@@ -602,7 +798,9 @@ function DpdpWorkspace() {
       {/* Data Breach Protocol & Grievance Ticketing */}
       <div className="p-4 rounded-2xl bg-card border border-border space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Breach Protocol & Grievance Desk</h3>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            Breach Protocol & Grievance Desk
+          </h3>
           <button
             onClick={handleTriggerBreachSimulator}
             className="px-2 py-1 bg-rose-500/10 text-rose-600 border border-rose-500/20 rounded text-[9px] font-bold active:scale-95 transition"
@@ -617,7 +815,9 @@ function DpdpWorkspace() {
               <AlertTriangle className="w-4 h-4 text-rose-700" /> Incident Response Protocol Active
             </div>
             <p>
-              Simulated breach detected. Standard DPDP Section 12 SLA timer is running. You must report details of all affected data principals to the Data Protection Board of India inside 72 Hours.
+              Simulated breach detected. Standard DPDP Section 12 SLA timer is running. You must
+              report details of all affected data principals to the Data Protection Board of India
+              inside 72 Hours.
             </p>
             <div className="flex items-center gap-1 font-mono font-bold text-xs text-foreground">
               <Clock className="w-4 h-4 text-rose-700" /> 72 Hours remaining (72-hr limit)
@@ -626,8 +826,13 @@ function DpdpWorkspace() {
         )}
 
         {/* Grievance officer form */}
-        <form onSubmit={handleAddTicket} className="p-3 rounded-xl bg-background border border-border space-y-2">
-          <span className="text-[10px] text-muted-foreground font-bold uppercase block">Designated DPO Grievance Desk</span>
+        <form
+          onSubmit={handleAddTicket}
+          className="p-3 rounded-xl bg-background border border-border space-y-2"
+        >
+          <span className="text-[10px] text-muted-foreground font-bold uppercase block">
+            Designated DPO Grievance Desk
+          </span>
           <div className="grid grid-cols-2 gap-2">
             <input
               type="text"
@@ -655,14 +860,25 @@ function DpdpWorkspace() {
         {/* Complaint log list */}
         <div className="space-y-1.5 mt-2">
           {complaintLog.map((ticket) => (
-            <div key={ticket.id} className="p-2.5 rounded-xl bg-background border border-border flex items-center justify-between text-[10px]">
+            <div
+              key={ticket.id}
+              className="p-2.5 rounded-xl bg-background border border-border flex items-center justify-between text-[10px]"
+            >
               <div>
-                <span className="font-bold text-foreground block">{ticket.name} ({ticket.id})</span>
-                <span className="text-muted-foreground">{ticket.issue} · {ticket.date}</span>
+                <span className="font-bold text-foreground block">
+                  {ticket.name} ({ticket.id})
+                </span>
+                <span className="text-muted-foreground">
+                  {ticket.issue} · {ticket.date}
+                </span>
               </div>
-              <span className={`px-2 py-0.5 rounded-full font-bold text-[8px] uppercase tracking-wider ${
-                ticket.status.includes("Resolved") ? "bg-emerald-500/10 text-emerald-700" : "bg-primary/10 text-primary"
-              }`}>
+              <span
+                className={`px-2 py-0.5 rounded-full font-bold text-[8px] uppercase tracking-wider ${
+                  ticket.status.includes("Resolved")
+                    ? "bg-emerald-500/10 text-emerald-700"
+                    : "bg-primary/10 text-primary"
+                }`}
+              >
                 {ticket.status}
               </span>
             </div>
@@ -677,11 +893,19 @@ function DpdpWorkspace() {
 // 3. CONVERSATIONAL HUB WORKSPACE (META WHATSAPP cloud API & FLOWS)
 // -------------------------------------------------------------
 function WhatsappWorkspace() {
-  const [selectedTemplate, setSelectedTemplate] = useState<"utility" | "auth" | "marketing">("utility");
+  const [selectedTemplate, setSelectedTemplate] = useState<"utility" | "auth" | "marketing">(
+    "utility",
+  );
   const [deliveryLagToggle, setDeliveryLagToggle] = useState(false);
   const [isSmsTriggered, setIsSmsTriggered] = useState(false);
-  const [activeFlowScreen, setActiveFlowScreen] = useState<"welcome" | "guest" | "court" | "success">("welcome");
-  const [flowInputs, setFlowInputs] = useState({ guestName: "", guestAadhaar: "", courtTime: "17:00 - 18:00" });
+  const [activeFlowScreen, setActiveFlowScreen] = useState<
+    "welcome" | "guest" | "court" | "success"
+  >("welcome");
+  const [flowInputs, setFlowInputs] = useState({
+    guestName: "",
+    guestAadhaar: "",
+    courtTime: "17:00 - 18:00",
+  });
 
   const templates = {
     utility: {
@@ -689,28 +913,28 @@ function WhatsappWorkspace() {
       category: "Utility Template",
       cost: "₹0.30 per conversation",
       body: "Hello {{1}}, your monthly dues of {{2}} are pending. Pay instantly via UPI: {{3}}",
-      placeholders: ["Rajesh Kumar", "₹2,500", "upi://pay?pa=raktix@ybl..."]
+      placeholders: ["Rajesh Kumar", "₹2,500", "upi://pay?pa=raktix@ybl..."],
     },
     auth: {
       name: "otp_verification_secure",
       category: "Authentication Template",
       cost: "₹0.12 per conversation",
       body: "Security Alert: {{1}} is your one-time code to authorize the UPI mandate. Valid for 5m. DO NOT share.",
-      placeholders: ["493202"]
+      placeholders: ["493202"],
     },
     marketing: {
       name: "summer_tennis_camp",
       category: "Marketing Template",
       cost: "₹0.78 per conversation",
       body: "Exciting news {{1}}! 🎾 Raktix ClubMan is launching a Summer Pro Camp. Book a slot within WhatsApp: {{2}}",
-      placeholders: ["Priya Sharma", "Click here"]
-    }
+      placeholders: ["Priya Sharma", "Click here"],
+    },
   };
 
   const handleTestWhatsAppSend = () => {
     toast.success("WhatsApp mandate triggered via Business Cloud API!");
     setIsSmsTriggered(false);
-    
+
     if (deliveryLagToggle) {
       toast.info("WhatsApp delivery timeout triggered! Routing fallback SMS gateway...");
       setTimeout(() => {
@@ -736,17 +960,22 @@ function WhatsappWorkspace() {
       <div className="p-4 rounded-2xl bg-card border border-border space-y-2">
         <div className="flex items-center gap-2">
           <MessageSquare className="w-5 h-5 text-primary" />
-          <h2 className="font-display font-bold text-sm text-foreground">Meta WhatsApp Cloud Automation</h2>
+          <h2 className="font-display font-bold text-sm text-foreground">
+            Meta WhatsApp Cloud Automation
+          </h2>
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          Clubs in India bypass email with direct 3-category Meta templates. Deploy interactive forms (WhatsApp Flows) to boost client checkouts.
+          Clubs in India bypass email with direct 3-category Meta templates. Deploy interactive
+          forms (WhatsApp Flows) to boost client checkouts.
         </p>
       </div>
 
       {/* Meta Message Template Configurator */}
       <div className="p-4 rounded-2xl bg-card border border-border space-y-3">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Meta-Compliant Templates</h3>
-        
+        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          Meta-Compliant Templates
+        </h3>
+
         {/* Category chooser */}
         <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-background border border-border">
           {(["utility", "auth", "marketing"] as const).map((t) => (
@@ -754,7 +983,9 @@ function WhatsappWorkspace() {
               key={t}
               onClick={() => setSelectedTemplate(t)}
               className={`py-1.5 rounded-lg text-center font-bold text-[10px] capitalize transition-all ${
-                selectedTemplate === t ? "bg-card text-foreground border border-border shadow-sm" : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                selectedTemplate === t
+                  ? "bg-card text-foreground border border-border shadow-sm"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
               }`}
             >
               {t}
@@ -765,8 +996,12 @@ function WhatsappWorkspace() {
         {/* Template card details */}
         <div className="p-3 bg-background border border-border rounded-xl space-y-2.5">
           <div className="flex items-center justify-between text-[10px]">
-            <span className="font-bold font-mono text-foreground">{templates[selectedTemplate].name}</span>
-            <span className="text-primary font-bold uppercase text-[9px]">{templates[selectedTemplate].category}</span>
+            <span className="font-bold font-mono text-foreground">
+              {templates[selectedTemplate].name}
+            </span>
+            <span className="text-primary font-bold uppercase text-[9px]">
+              {templates[selectedTemplate].category}
+            </span>
           </div>
 
           <div className="p-2.5 rounded-lg bg-card border border-border text-[10px] text-muted-foreground font-medium leading-relaxed italic">
@@ -774,20 +1009,30 @@ function WhatsappWorkspace() {
           </div>
 
           <div className="flex items-center justify-between text-[9px] text-muted-foreground border-t border-border pt-2">
-            <span>Meta Rating: <span className="text-emerald-600 font-extrabold">HIGH QUALITY</span></span>
-            <span className="font-semibold text-foreground">{templates[selectedTemplate].cost}</span>
+            <span>
+              Meta Rating: <span className="text-emerald-600 font-extrabold">HIGH QUALITY</span>
+            </span>
+            <span className="font-semibold text-foreground">
+              {templates[selectedTemplate].cost}
+            </span>
           </div>
         </div>
 
         {/* Fallback settings */}
         <div className="p-3 rounded-xl bg-background border border-border space-y-2">
-          <span className="text-[10px] text-muted-foreground font-bold uppercase block">SMS Fallback Pipeline</span>
+          <span className="text-[10px] text-muted-foreground font-bold uppercase block">
+            SMS Fallback Pipeline
+          </span>
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-muted-foreground">Programmatic 30-sec failure reroute</span>
+            <span className="text-[10px] text-muted-foreground">
+              Programmatic 30-sec failure reroute
+            </span>
             <button
               onClick={() => setDeliveryLagToggle(!deliveryLagToggle)}
               className={`px-2 py-0.5 rounded text-[9px] font-bold transition-all ${
-                deliveryLagToggle ? "bg-amber-500/10 text-amber-700 border border-amber-500/20" : "bg-card text-muted-foreground border border-border"
+                deliveryLagToggle
+                  ? "bg-amber-500/10 text-amber-700 border border-amber-500/20"
+                  : "bg-card text-muted-foreground border border-border"
               }`}
             >
               {deliveryLagToggle ? "WHATSAPP OFFLINE" : "WHATSAPP DEVIATION"}
@@ -812,7 +1057,9 @@ function WhatsappWorkspace() {
 
       {/* WhatsApp Flows phone simulator */}
       <div className="p-4 rounded-2xl bg-card border border-border space-y-3">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">WhatsApp Flows Simulator</h3>
+        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          WhatsApp Flows Simulator
+        </h3>
         <p className="text-[10px] text-muted-foreground leading-normal">
           Interactive client forms within chat window - users do not leave the app.
         </p>
@@ -829,7 +1076,11 @@ function WhatsappWorkspace() {
           <div className="flex-1 p-3 bg-card/60 space-y-3 text-[10px]">
             {/* Header bubble */}
             <div className="flex items-center gap-1.5 p-1.5 rounded-xl bg-background border border-border self-start max-w-[85%]">
-              <div className="w-6 h-6 rounded-full bg-primary-gradient flex items-center justify-center font-bold text-white text-[9px]">R</div>
+              <img
+                src="/raktix-logo.png"
+                alt="Raktix Logo"
+                className="w-6 h-6 object-contain rounded-full bg-primary-gradient"
+              />
               <div>
                 <span className="font-bold text-foreground block">Raktix ClubMan Bot</span>
                 <span className="text-[8px] text-emerald-600">Verified Business</span>
@@ -840,7 +1091,9 @@ function WhatsappWorkspace() {
             {activeFlowScreen === "welcome" && (
               <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl space-y-2.5 animate-fadeIn">
                 <p className="text-foreground font-bold text-[10px]">Bookings & Guest Desk</p>
-                <p className="text-muted-foreground text-[9px]">Welcome to the digital guest kiosk. Choose a task within chat:</p>
+                <p className="text-muted-foreground text-[9px]">
+                  Welcome to the digital guest kiosk. Choose a task within chat:
+                </p>
                 <div className="space-y-1">
                   <button
                     onClick={() => setActiveFlowScreen("guest")}
@@ -859,8 +1112,13 @@ function WhatsappWorkspace() {
             )}
 
             {activeFlowScreen === "guest" && (
-              <form onSubmit={handleRegisterGuestFlow} className="p-3 bg-background border border-border rounded-xl space-y-2 animate-fadeIn">
-                <span className="text-[9px] text-muted-foreground font-extrabold uppercase block">Guest KYC Registration</span>
+              <form
+                onSubmit={handleRegisterGuestFlow}
+                className="p-3 bg-background border border-border rounded-xl space-y-2 animate-fadeIn"
+              >
+                <span className="text-[9px] text-muted-foreground font-extrabold uppercase block">
+                  Guest KYC Registration
+                </span>
                 <div className="space-y-1.5">
                   <input
                     type="text"
@@ -899,9 +1157,13 @@ function WhatsappWorkspace() {
 
             {activeFlowScreen === "court" && (
               <div className="p-3 bg-background border border-border rounded-xl space-y-2 animate-fadeIn">
-                <span className="text-[9px] text-muted-foreground font-extrabold uppercase block">Badminton Court Reservation</span>
+                <span className="text-[9px] text-muted-foreground font-extrabold uppercase block">
+                  Badminton Court Reservation
+                </span>
                 <div className="space-y-1">
-                  <label className="text-[8px] text-muted-foreground uppercase font-bold">Select Time Slot</label>
+                  <label className="text-[8px] text-muted-foreground uppercase font-bold">
+                    Select Time Slot
+                  </label>
                   <select
                     value={flowInputs.courtTime}
                     onChange={(e) => setFlowInputs({ ...flowInputs, courtTime: e.target.value })}
@@ -933,8 +1195,12 @@ function WhatsappWorkspace() {
               <div className="p-3 bg-background border border-border rounded-xl flex flex-col items-center justify-center text-center space-y-2.5 animate-fadeIn min-h-[160px]">
                 <CheckCircle className="w-9 h-9 text-success" />
                 <div>
-                  <span className="font-extrabold text-foreground block text-[10px]">Flow Submitted</span>
-                  <span className="text-[8px] text-muted-foreground mt-0.5">Secure ticket token: {Math.floor(100000 + Math.random() * 900000)}</span>
+                  <span className="font-extrabold text-foreground block text-[10px]">
+                    Flow Submitted
+                  </span>
+                  <span className="text-[8px] text-muted-foreground mt-0.5">
+                    Secure ticket token: {Math.floor(100000 + Math.random() * 900000)}
+                  </span>
                 </div>
                 <button
                   onClick={() => {
@@ -962,11 +1228,35 @@ function IotWorkspace() {
   const [dbQueueCount, setDbQueueCount] = useState(0);
   const [qrToken, setQrToken] = useState<string>("ROT-X-49202");
   const [qrTimer, setQrTimer] = useState(15);
-  const [gateCheckInFlow, setGateCheckInFlow] = useState<"idle" | "scan" | "ble" | "match" | "authorized" | "denied">("idle");
-  const [selectedGateReader, setSelectedGateReader] = useState<"spintly" | "versionx" | "vyrox">("spintly");
-  const [dependentDpmApproval, setDependentDpmApproval] = useState<Array<{ id: string; dependentName: string; primaryName: string; relationship: string; status: string }>>([
-    { id: "DPM-92", dependentName: "Samir Kumar", primaryName: "Rajesh Kumar", relationship: "Son", status: "Awaiting Verification" },
-    { id: "DPM-91", dependentName: "Kiran Shah", primaryName: "Amit Shah", relationship: "Spouse", status: "Verified & Active" },
+  const [gateCheckInFlow, setGateCheckInFlow] = useState<
+    "idle" | "scan" | "ble" | "match" | "authorized" | "denied"
+  >("idle");
+  const [selectedGateReader, setSelectedGateReader] = useState<"spintly" | "versionx" | "vyrox">(
+    "spintly",
+  );
+  const [dependentDpmApproval, setDependentDpmApproval] = useState<
+    Array<{
+      id: string;
+      dependentName: string;
+      primaryName: string;
+      relationship: string;
+      status: string;
+    }>
+  >([
+    {
+      id: "DPM-92",
+      dependentName: "Samir Kumar",
+      primaryName: "Rajesh Kumar",
+      relationship: "Son",
+      status: "Awaiting Verification",
+    },
+    {
+      id: "DPM-91",
+      dependentName: "Kiran Shah",
+      primaryName: "Amit Shah",
+      relationship: "Spouse",
+      status: "Verified & Active",
+    },
   ]);
 
   // Dynamic QR code rotater
@@ -985,7 +1275,9 @@ function IotWorkspace() {
   const handleSimulateLocalOfflineAction = () => {
     setOfflineMode(!offlineMode);
     if (!offlineMode) {
-      toast.warning("Club App offline-first mode active. Real-time checks routing to SQLCipher cache.");
+      toast.warning(
+        "Club App offline-first mode active. Real-time checks routing to SQLCipher cache.",
+      );
     } else {
       toast.success("Online-sync restored. WorkManager running SQLite queue integration...");
       if (dbQueueCount > 0) {
@@ -1009,7 +1301,7 @@ function IotWorkspace() {
   const handleGateHandshake = () => {
     setGateCheckInFlow("scan");
     toast.info(`Scanning dynamic token at ${selectedGateReader.toUpperCase()} Reader...`);
-    
+
     setTimeout(() => {
       setGateCheckInFlow("ble");
       toast.info("BLE pairing complete. Verifying Aadhaar KYC match & DPM signature...");
@@ -1032,7 +1324,7 @@ function IotWorkspace() {
 
   const handleApproveDependent = (id: string) => {
     setDependentDpmApproval((prev) =>
-      prev.map((d) => (d.id === id ? { ...d, status: "Verified & Active" } : d))
+      prev.map((d) => (d.id === id ? { ...d, status: "Verified & Active" } : d)),
     );
     toast.success("Dependent DPM quota signed and cryptographically verified!");
   };
@@ -1043,10 +1335,13 @@ function IotWorkspace() {
       <div className="p-4 rounded-2xl bg-card border border-border space-y-2">
         <div className="flex items-center gap-2">
           <QrCode className="w-5 h-5 text-primary" />
-          <h2 className="font-display font-bold text-sm text-foreground">Local-First IoT Access Control</h2>
+          <h2 className="font-display font-bold text-sm text-foreground">
+            Local-First IoT Access Control
+          </h2>
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          Solve the "basement problem" (low signal zones) with a high-performance offline local-first SQLite DB.
+          Solve the "basement problem" (low signal zones) with a high-performance offline
+          local-first SQLite DB.
         </p>
       </div>
 
@@ -1080,8 +1375,12 @@ function IotWorkspace() {
           </button>
 
           <div className="p-3 rounded-xl bg-background border border-border flex flex-col items-center justify-center gap-1">
-            <span className="text-[10px] text-muted-foreground uppercase font-bold block">SQLite Queue</span>
-            <span className="text-lg font-black text-foreground">{dbQueueCount} changes pending</span>
+            <span className="text-[10px] text-muted-foreground uppercase font-bold block">
+              SQLite Queue
+            </span>
+            <span className="text-lg font-black text-foreground">
+              {dbQueueCount} changes pending
+            </span>
           </div>
         </div>
 
@@ -1097,9 +1396,12 @@ function IotWorkspace() {
 
       {/* Dynamic 15s rotating QR code */}
       <div className="p-4 rounded-2xl bg-card border border-border space-y-3">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Preventing Screenshot Fraud</h3>
+        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          Preventing Screenshot Fraud
+        </h3>
         <p className="text-[10px] text-muted-foreground leading-normal">
-          Dynamic encrypted QR code rotates every 15 seconds to prevent static card sharing at gates.
+          Dynamic encrypted QR code rotates every 15 seconds to prevent static card sharing at
+          gates.
         </p>
 
         <div className="p-4 bg-background border border-border rounded-2xl flex flex-col items-center justify-center space-y-3 text-center">
@@ -1140,8 +1442,10 @@ function IotWorkspace() {
 
       {/* BLE Gate Readers & DPM Match Desk */}
       <div className="p-4 rounded-2xl bg-card border border-border space-y-3">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">IoT BLE Check-In Terminal</h3>
-        
+        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          IoT BLE Check-In Terminal
+        </h3>
+
         {/* Gate chooser */}
         <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-background border border-border">
           {[
@@ -1153,7 +1457,9 @@ function IotWorkspace() {
               key={r.id}
               onClick={() => setSelectedGateReader(r.id as any)}
               className={`py-1 rounded text-[9px] font-bold transition-all ${
-                selectedGateReader === r.id ? "bg-card text-foreground border border-border shadow-sm" : "text-muted-foreground hover:text-foreground"
+                selectedGateReader === r.id
+                  ? "bg-card text-foreground border border-border shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {r.label}
@@ -1167,8 +1473,12 @@ function IotWorkspace() {
             <>
               <Smartphone className="w-9 h-9 text-muted-foreground animate-bounce" />
               <div>
-                <span className="font-bold text-foreground block text-[10px]">Approach Turnstile Entrance</span>
-                <span className="text-[8px] text-muted-foreground block mt-0.5">BLE handshake pairing range: 2m</span>
+                <span className="font-bold text-foreground block text-[10px]">
+                  Approach Turnstile Entrance
+                </span>
+                <span className="text-[8px] text-muted-foreground block mt-0.5">
+                  BLE handshake pairing range: 2m
+                </span>
               </div>
               <button
                 onClick={handleGateHandshake}
@@ -1182,21 +1492,29 @@ function IotWorkspace() {
           {gateCheckInFlow === "scan" && (
             <div className="space-y-2">
               <div className="w-6 h-6 rounded-full border-2 border-primary border-t-transparent animate-spin mx-auto" />
-              <span className="text-[10px] text-foreground font-bold block">Reading Rotating Token...</span>
+              <span className="text-[10px] text-foreground font-bold block">
+                Reading Rotating Token...
+              </span>
             </div>
           )}
 
           {gateCheckInFlow === "ble" && (
             <div className="space-y-2">
               <div className="w-6 h-6 rounded-full border-2 border-primary border-t-transparent animate-spin mx-auto" />
-              <span className="text-[10px] text-foreground font-bold block">BLE Handshake in progress...</span>
-              <span className="text-[8px] text-muted-foreground block">Negotiating keys via secure Keystore enclave</span>
+              <span className="text-[10px] text-foreground font-bold block">
+                BLE Handshake in progress...
+              </span>
+              <span className="text-[8px] text-muted-foreground block">
+                Negotiating keys via secure Keystore enclave
+              </span>
             </div>
           )}
 
           {gateCheckInFlow === "match" && (
             <div className="p-3 bg-card border border-border rounded-xl space-y-3 w-full animate-fadeIn max-w-[280px] text-left">
-              <span className="text-[9px] text-muted-foreground font-bold uppercase block text-center border-b border-border pb-1.5">KYC Match Verification</span>
+              <span className="text-[9px] text-muted-foreground font-bold uppercase block text-center border-b border-border pb-1.5">
+                KYC Match Verification
+              </span>
               <div className="flex gap-3">
                 <div className="w-14 h-14 rounded-xl bg-primary-gradient flex items-center justify-center text-xl shrink-0 font-extrabold text-white shadow-md">
                   RK
@@ -1205,7 +1523,9 @@ function IotWorkspace() {
                   <span className="font-extrabold text-foreground block">Rajesh Kumar (m1)</span>
                   <span className="text-muted-foreground block">Regular Dues: Paid</span>
                   <span className="text-muted-foreground block">Dependent: Samir Kumar</span>
-                  <span className="px-1.5 py-0.5 rounded bg-green-500/10 text-success font-bold text-[8px] inline-block uppercase mt-0.5">AADHAAR SECURE</span>
+                  <span className="px-1.5 py-0.5 rounded bg-green-500/10 text-success font-bold text-[8px] inline-block uppercase mt-0.5">
+                    AADHAAR SECURE
+                  </span>
                 </div>
               </div>
               <div className="flex gap-1.5 border-t border-border pt-2.5">
@@ -1229,8 +1549,12 @@ function IotWorkspace() {
             <>
               <CheckCircle className="w-10 h-10 text-success animate-scaleIn" />
               <div>
-                <span className="font-extrabold text-success block text-[10px]">Access Authorized</span>
-                <span className="text-[8px] text-muted-foreground block mt-0.5">Boom barrier gate unlocked. Spintly BLE command success.</span>
+                <span className="font-extrabold text-success block text-[10px]">
+                  Access Authorized
+                </span>
+                <span className="text-[8px] text-muted-foreground block mt-0.5">
+                  Boom barrier gate unlocked. Spintly BLE command success.
+                </span>
               </div>
               <button
                 onClick={() => setGateCheckInFlow("idle")}
@@ -1245,8 +1569,12 @@ function IotWorkspace() {
             <>
               <AlertTriangle className="w-10 h-10 text-destructive animate-scaleIn" />
               <div>
-                <span className="font-extrabold text-destructive block text-[10px]">Entry Rejected</span>
-                <span className="text-[8px] text-muted-foreground block mt-0.5">Security alerts dispatched. KYCs mismatched.</span>
+                <span className="font-extrabold text-destructive block text-[10px]">
+                  Entry Rejected
+                </span>
+                <span className="text-[8px] text-muted-foreground block mt-0.5">
+                  Security alerts dispatched. KYCs mismatched.
+                </span>
               </div>
               <button
                 onClick={() => setGateCheckInFlow("idle")}
@@ -1261,17 +1589,25 @@ function IotWorkspace() {
 
       {/* Dependent (DPM) quotas security check */}
       <div className="p-4 rounded-2xl bg-card border border-border space-y-3">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Dependent Quotas Security (DPM)</h3>
+        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          Dependent Quotas Security (DPM)
+        </h3>
         <p className="text-[10px] text-muted-foreground leading-normal">
-          DPM accounts require primary owner's cryptographic biometrics confirmation to completely stop entry pass fraud.
+          DPM accounts require primary owner's cryptographic biometrics confirmation to completely
+          stop entry pass fraud.
         </p>
 
         <div className="space-y-2">
           {dependentDpmApproval.map((dpm) => (
-            <div key={dpm.id} className="p-3 rounded-xl bg-background border border-border flex items-center justify-between text-[10px] gap-3">
+            <div
+              key={dpm.id}
+              className="p-3 rounded-xl bg-background border border-border flex items-center justify-between text-[10px] gap-3"
+            >
               <div>
                 <span className="font-bold text-foreground block">{dpm.dependentName}</span>
-                <span className="text-muted-foreground">Primary: {dpm.primaryName} ({dpm.relationship})</span>
+                <span className="text-muted-foreground">
+                  Primary: {dpm.primaryName} ({dpm.relationship})
+                </span>
               </div>
               <div>
                 {dpm.status === "Awaiting Verification" ? (

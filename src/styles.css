@@ -64,7 +64,7 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.18 0.03 25);
 
-  --primary: oklch(0.55 0.22 25);          /* Crimson */
+  --primary: oklch(0.55 0.22 25); /* Crimson */
   --primary-foreground: oklch(0.99 0.005 75);
 
   --secondary: oklch(0.95 0.015 60);
@@ -73,7 +73,7 @@
   --muted: oklch(0.95 0.012 70);
   --muted-foreground: oklch(0.48 0.025 35);
 
-  --accent: oklch(0.78 0.16 65);           /* Warm amber */
+  --accent: oklch(0.78 0.16 65); /* Warm amber */
   --accent-foreground: oklch(0.18 0.04 30);
 
   --destructive: oklch(0.55 0.22 25);
@@ -105,8 +105,9 @@
   --sidebar-border: oklch(0.25 0.025 25);
   --sidebar-ring: oklch(0.55 0.22 25);
 
-  --gradient-hero: radial-gradient(ellipse at top right, oklch(0.7 0.22 25 / 0.18), transparent 60%),
-                   radial-gradient(ellipse at bottom left, oklch(0.78 0.16 65 / 0.15), transparent 55%);
+  --gradient-hero:
+    radial-gradient(ellipse at top right, oklch(0.7 0.22 25 / 0.18), transparent 60%),
+    radial-gradient(ellipse at bottom left, oklch(0.78 0.16 65 / 0.15), transparent 55%);
   --gradient-primary: linear-gradient(135deg, oklch(0.55 0.22 25), oklch(0.62 0.2 35));
   --shadow-elegant: 0 20px 50px -20px oklch(0.55 0.22 25 / 0.35);
   --shadow-soft: 0 4px 20px -8px oklch(0.18 0.03 25 / 0.15);
@@ -139,20 +140,41 @@
 }
 
 @layer base {
-  * { border-color: var(--color-border); }
-  html { font-family: var(--font-sans); }
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    font-family: var(--font-sans);
+  }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-feature-settings: "ss01", "cv11";
   }
-  h1, h2, h3, h4, .font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
 }
 
 @layer utilities {
-  .bg-hero-gradient { background-image: var(--gradient-hero); }
-  .bg-primary-gradient { background-image: var(--gradient-primary); }
-  .shadow-elegant { box-shadow: var(--shadow-elegant); }
-  .shadow-soft { box-shadow: var(--shadow-soft); }
-  .text-balance { text-wrap: balance; }
+  .bg-hero-gradient {
+    background-image: var(--gradient-hero);
+  }
+  .bg-primary-gradient {
+    background-image: var(--gradient-primary);
+  }
+  .shadow-elegant {
+    box-shadow: var(--shadow-elegant);
+  }
+  .shadow-soft {
+    box-shadow: var(--shadow-soft);
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
 }

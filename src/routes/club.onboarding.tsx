@@ -52,7 +52,9 @@ function Onboarding() {
       clubType: data.clubType,
       setupAt: Date.now(),
     });
-    toast.success("Club setup complete!", { description: "Your dashboard is ready. Add bookings, manage members." });
+    toast.success("Club setup complete!", {
+      description: "Your dashboard is ready. Add bookings, manage members.",
+    });
     nav({ to: "/club" });
   };
 
@@ -60,8 +62,10 @@ function Onboarding() {
     return (
       <div className="flex flex-col min-h-screen bg-background justify-between p-6">
         <div className="flex flex-col items-center text-center mt-8">
-          <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center text-white text-3xl font-extrabold shadow-elegant mb-4">R</div>
-          <h1 className="font-display text-2xl font-black tracking-tight text-foreground">Raktix ClubMan</h1>
+          <img src="/raktix-logo.png" alt="Raktix Logo" className="w-16 h-16 object-contain mb-4" />
+          <h1 className="font-display text-2xl font-black tracking-tight text-foreground">
+            Raktix ClubMan
+          </h1>
           <p className="text-xs text-muted-foreground max-w-xs mt-1">
             Enterprise Indian Club Operations ERP & Client Member Self-Service Portal
           </p>
@@ -71,15 +75,20 @@ function Onboarding() {
           {/* Card 1: Member Access */}
           <div className="p-5 rounded-3xl bg-card border border-border space-y-3.5 shadow-elegant">
             <div className="space-y-0.5">
-              <span className="text-[10px] text-primary font-bold uppercase tracking-wider block">Client Gateway</span>
+              <span className="text-[10px] text-primary font-bold uppercase tracking-wider block">
+                Client Gateway
+              </span>
               <h2 className="text-base font-extrabold text-foreground">Enter Member Portal</h2>
               <p className="text-[11px] text-muted-foreground">
-                Experience facility bookings, guest turnstile pass registrations, and ledger balance UPI pay sheets.
+                Experience facility bookings, guest turnstile pass registrations, and ledger balance
+                UPI pay sheets.
               </p>
             </div>
-            
+
             <div className="space-y-2">
-              <label className="text-[9px] uppercase tracking-wider font-extrabold text-muted-foreground block">Select simulated member account</label>
+              <label className="text-[9px] uppercase tracking-wider font-extrabold text-muted-foreground block">
+                Select simulated member account
+              </label>
               <select
                 value={selectedMemberId}
                 onChange={(e) => setSelectedMemberId(e.target.value)}
@@ -106,19 +115,23 @@ function Onboarding() {
                   setupAt: Date.now(),
                 });
                 switchRole("member", selectedMemberId);
-                toast.success(`Welcome back, ${members.find(m => m.id === selectedMemberId)?.name || "Member"}!`);
+                toast.success(
+                  `Welcome back, ${members.find((m) => m.id === selectedMemberId)?.name || "Member"}!`,
+                );
                 nav({ to: "/club/member" });
               }}
               className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold text-xs flex items-center justify-center gap-2 shadow-elegant active:scale-[0.98] transition"
             >
-              <User className="w-4 h-4"/> Sign In as Member
+              <User className="w-4 h-4" /> Sign In as Member
             </button>
           </div>
 
           {/* Card 2: Admin Access */}
           <div className="p-5 rounded-3xl bg-card border border-border space-y-3.5 shadow-elegant">
             <div className="space-y-0.5">
-              <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider block">Staff Operations</span>
+              <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider block">
+                Staff Operations
+              </span>
               <h2 className="text-base font-extrabold text-foreground">Club Owner Console</h2>
               <p className="text-[11px] text-muted-foreground">
                 Manage members, calendar reservations, billing ledgers, and AI turnstile metrics.
@@ -144,14 +157,14 @@ function Onboarding() {
                 }}
                 className="py-2.5 px-3 rounded-xl bg-muted border border-border hover:bg-card text-[11px] font-bold text-foreground flex items-center justify-center gap-1.5 transition active:scale-95"
               >
-                <Check className="w-3.5 h-3.5 text-primary"/> Demo Login
+                <Check className="w-3.5 h-3.5 text-primary" /> Demo Login
               </button>
               <button
                 type="button"
                 onClick={() => setShowGate(false)}
                 className="py-2.5 px-3 rounded-xl bg-primary text-primary-foreground text-[11px] font-bold flex items-center justify-center gap-1.5 transition active:scale-95"
               >
-                <Building2 className="w-3.5 h-3.5"/> Setup New Club
+                <Building2 className="w-3.5 h-3.5" /> Setup New Club
               </button>
             </div>
           </div>
@@ -159,10 +172,16 @@ function Onboarding() {
           {/* Card 3: Interactive Operational Sandbox */}
           <div className="p-5 rounded-3xl bg-card border border-border space-y-3.5 shadow-elegant bg-gradient-to-br from-card to-primary/5">
             <div className="space-y-0.5">
-              <span className="text-[10px] text-primary font-bold uppercase tracking-wider block">Developer & Client Sandbox</span>
-              <h2 className="text-base font-extrabold text-foreground">Operational Journey Sandbox</h2>
+              <span className="text-[10px] text-primary font-bold uppercase tracking-wider block">
+                Developer & Client Sandbox
+              </span>
+              <h2 className="text-base font-extrabold text-foreground">
+                Operational Journey Sandbox
+              </h2>
               <p className="text-[11px] text-muted-foreground">
-                Run an interactive, unbroken simulation of the complete member lifecycle: setup, DPDP onboarding, RFID check-in, tennis booking, table self-ordering, KDS cooking, and charge-to-ledger bill payments!
+                Run an interactive, unbroken simulation of the complete member lifecycle: setup,
+                DPDP onboarding, RFID check-in, tennis booking, table self-ordering, KDS cooking,
+                and charge-to-ledger bill payments!
               </p>
             </div>
 
@@ -184,13 +203,15 @@ function Onboarding() {
               }}
               className="w-full py-3 rounded-xl bg-accent text-accent-foreground font-semibold text-xs flex items-center justify-center gap-2 shadow-elegant active:scale-[0.98] transition hover:opacity-95"
             >
-              <Cpu className="w-4 h-4"/> Launch Sandbox Simulator
+              <Cpu className="w-4 h-4" /> Launch Sandbox Simulator
             </button>
           </div>
         </div>
 
         <div className="text-center">
-          <span className="text-[9px] uppercase tracking-wider font-extrabold text-muted-foreground">Raktix ClubMan · Version 2.4.0</span>
+          <span className="text-[9px] uppercase tracking-wider font-extrabold text-muted-foreground">
+            Raktix ClubMan · Version 2.4.0
+          </span>
         </div>
       </div>
     );
@@ -200,14 +221,23 @@ function Onboarding() {
     <div className="flex flex-col min-h-screen bg-background">
       <header className="p-5 flex items-center gap-3 shrink-0">
         {step > 0 ? (
-          <button onClick={back} aria-label="Back" className="p-2 rounded-full hover:bg-muted active:bg-muted">
-            <ArrowLeft className="w-4 h-4"/>
+          <button
+            onClick={back}
+            aria-label="Back"
+            className="p-2 rounded-full hover:bg-muted active:bg-muted"
+          >
+            <ArrowLeft className="w-4 h-4" />
           </button>
-        ) : <div className="w-8"/>}
+        ) : (
+          <div className="w-8" />
+        )}
         <div className="flex-1">
           <div className="flex gap-1">
             {steps.map((_, i) => (
-              <div key={i} className={`h-1 flex-1 rounded-full transition ${i <= step ? "bg-primary" : "bg-muted"}`}/>
+              <div
+                key={i}
+                className={`h-1 flex-1 rounded-full transition ${i <= step ? "bg-primary" : "bg-muted"}`}
+              />
             ))}
           </div>
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mt-2">
@@ -225,7 +255,7 @@ function Onboarding() {
             btnDisabled={!data.name.trim() || !data.email.includes("@") || data.email.length < 5}
             onNext={next}
           >
-            <Field label="Your Name" icon={<User className="w-4 h-4"/>}>
+            <Field label="Your Name" icon={<User className="w-4 h-4" />}>
               <input
                 type="text"
                 autoComplete="name"
@@ -237,8 +267,8 @@ function Onboarding() {
                 className="w-full px-3 py-3 rounded-xl bg-muted border border-border text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </Field>
-            <div className="h-3"/>
-            <Field label="Email" icon={<Mail className="w-4 h-4"/>}>
+            <div className="h-3" />
+            <Field label="Email" icon={<Mail className="w-4 h-4" />}>
               <input
                 type="email"
                 autoComplete="email"
@@ -250,8 +280,8 @@ function Onboarding() {
                 className="w-full px-3 py-3 rounded-xl bg-muted border border-border text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </Field>
-            <div className="h-3"/>
-            <Field label="Phone" icon={<Phone className="w-4 h-4"/>}>
+            <div className="h-3" />
+            <Field label="Phone" icon={<Phone className="w-4 h-4" />}>
               <input
                 type="tel"
                 autoComplete="tel"
@@ -274,7 +304,7 @@ function Onboarding() {
             btnDisabled={!data.clubName.trim()}
             onNext={finish}
           >
-            <Field label="Club Name" icon={<Building2 className="w-4 h-4"/>}>
+            <Field label="Club Name" icon={<Building2 className="w-4 h-4" />}>
               <input
                 type="text"
                 autoComplete="organization"
@@ -286,7 +316,9 @@ function Onboarding() {
                 className="w-full px-3 py-3 rounded-xl bg-muted border border-border text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </Field>
-            <p className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground mt-4 mb-2">Club Type</p>
+            <p className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground mt-4 mb-2">
+              Club Type
+            </p>
             <div className="grid grid-cols-2 gap-2">
               {CLUB_TYPES.map((ct) => (
                 <button
@@ -307,8 +339,20 @@ function Onboarding() {
   );
 }
 
-function StepWrap({ title, sub, btnLabel, btnDisabled, onNext, children }: {
-  title: string; sub: string; btnLabel: string; btnDisabled?: boolean; onNext: () => void; children: React.ReactNode;
+function StepWrap({
+  title,
+  sub,
+  btnLabel,
+  btnDisabled,
+  onNext,
+  children,
+}: {
+  title: string;
+  sub: string;
+  btnLabel: string;
+  btnDisabled?: boolean;
+  onNext: () => void;
+  children: React.ReactNode;
 }) {
   return (
     <>
@@ -321,16 +365,27 @@ function StepWrap({ title, sub, btnLabel, btnDisabled, onNext, children }: {
         disabled={btnDisabled}
         className="mt-6 w-full py-3.5 rounded-2xl bg-primary text-primary-foreground font-semibold flex items-center justify-center gap-2 disabled:opacity-50 shadow-elegant active:scale-[0.98] transition"
       >
-        {btnLabel} <ArrowRight className="w-4 h-4"/>
+        {btnLabel} <ArrowRight className="w-4 h-4" />
       </button>
     </>
   );
 }
 
-function Field({ label, icon, children }: { label: string; icon?: React.ReactNode; children: React.ReactNode }) {
+function Field({
+  label,
+  icon,
+  children,
+}: {
+  label: string;
+  icon?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
     <div>
-      <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground flex items-center gap-1.5 mb-1">{icon}{label}</span>
+      <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground flex items-center gap-1.5 mb-1">
+        {icon}
+        {label}
+      </span>
       {children}
     </div>
   );

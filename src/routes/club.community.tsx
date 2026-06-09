@@ -23,7 +23,7 @@ import {
   Receipt,
   ShieldCheck,
   UserCheck,
-  Award
+  Award,
 } from "lucide-react";
 import { toast } from "sonner";
 import { EmojiIcon } from "@/components/emoji-icon";
@@ -34,8 +34,10 @@ export const Route = createFileRoute("/club/community")({
 
 function MembersManager() {
   const { members, addMember, updateMember, deleteMember } = useClub();
-  const [activeTab, setActiveTab] = useState<"list" | "kyc" | "ledger" | "guest" | "broadcast">("list");
-  
+  const [activeTab, setActiveTab] = useState<"list" | "kyc" | "ledger" | "guest" | "broadcast">(
+    "list",
+  );
+
   // Member list filtering states
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "active" | "inactive" | "dues">("all");
@@ -43,32 +45,105 @@ function MembersManager() {
   const [editId, setEditId] = useState<string | null>(null);
 
   // e-KYC states
-  const [kycForm, setKycForm] = useState({ name: "", phone: "", email: "", aadhaar: "", dependentName: "", relation: "Son", biometricSigned: false });
+  const [kycForm, setKycForm] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    aadhaar: "",
+    dependentName: "",
+    relation: "Son",
+    biometricSigned: false,
+  });
   const [isKycVerifying, setIsKycVerifying] = useState(false);
 
   // Payment Tracking states
   const [selectedMemberId, setSelectedMemberId] = useState<string>(members[0]?.id || "");
   const [paymentAmount, setPaymentAmount] = useState<number>(1500);
   const [paymentMethod, setPaymentMethod] = useState<"cash" | "card" | "autopay">("cash");
-  const [paymentHistory, setPaymentHistory] = useState<Array<{ id: string; name: string; amount: number; method: string; date: string; ref: string }>>([
-    { id: "PAY-901", name: "Vikram Patel", amount: 1500, method: "UPI AutoPay", date: "2026-05-27", ref: "TXN4932029" },
-    { id: "PAY-902", name: "Arjun Mehta", amount: 2500, method: "Cash", date: "2026-05-25", ref: "TXN1029302" },
+  const [paymentHistory, setPaymentHistory] = useState<
+    Array<{ id: string; name: string; amount: number; method: string; date: string; ref: string }>
+  >([
+    {
+      id: "PAY-901",
+      name: "Vikram Patel",
+      amount: 1500,
+      method: "UPI AutoPay",
+      date: "2026-05-27",
+      ref: "TXN4932029",
+    },
+    {
+      id: "PAY-902",
+      name: "Arjun Mehta",
+      amount: 2500,
+      method: "Cash",
+      date: "2026-05-25",
+      ref: "TXN1029302",
+    },
   ]);
   const [activeReceipt, setActiveReceipt] = useState<any | null>(null);
 
   // Guest Management states
-  const [guestForm, setGuestForm] = useState({ name: "", phone: "", aadhaar: "", hostId: members[0]?.id || "", relationship: "Friend" });
-  const [guests, setGuests] = useState<Array<{ id: string; name: string; phone: string; hostName: string; entryTime: string; exitTime: string | null; fee: number; qr: string }>>([
-    { id: "GST-1", name: "Rohan Sen", phone: "9876543200", hostName: "Rajesh Kumar", entryTime: "12:10 PM", exitTime: null, fee: 590, qr: "GQR-X-10293" },
-    { id: "GST-2", name: "Meera Das", phone: "9876543201", hostName: "Priya Sharma", entryTime: "09:30 AM", exitTime: "11:45 AM", fee: 590, qr: "GQR-X-94820" },
+  const [guestForm, setGuestForm] = useState({
+    name: "",
+    phone: "",
+    aadhaar: "",
+    hostId: members[0]?.id || "",
+    relationship: "Friend",
+  });
+  const [guests, setGuests] = useState<
+    Array<{
+      id: string;
+      name: string;
+      phone: string;
+      hostName: string;
+      entryTime: string;
+      exitTime: string | null;
+      fee: number;
+      qr: string;
+    }>
+  >([
+    {
+      id: "GST-1",
+      name: "Rohan Sen",
+      phone: "9876543200",
+      hostName: "Rajesh Kumar",
+      entryTime: "12:10 PM",
+      exitTime: null,
+      fee: 590,
+      qr: "GQR-X-10293",
+    },
+    {
+      id: "GST-2",
+      name: "Meera Das",
+      phone: "9876543201",
+      hostName: "Priya Sharma",
+      entryTime: "09:30 AM",
+      exitTime: "11:45 AM",
+      fee: 590,
+      qr: "GQR-X-94820",
+    },
   ]);
   const [guestQrTimer, setGuestQrTimer] = useState(15);
   const [guestQrToken, setGuestQrToken] = useState("GQR-X-10293");
 
   // Broadcast states
-  const [events, setEvents] = useState<Array<{ id: string; title: string; date: string; type: string; sent: boolean }>>([
-    { id: "EVT-1", title: "Annual Squash Open Tournament", date: "2026-06-05", type: "Tournament", sent: true },
-    { id: "EVT-2", title: "Health & Yoga Wellness Camp", date: "2026-06-12", type: "Wellness", sent: false },
+  const [events, setEvents] = useState<
+    Array<{ id: string; title: string; date: string; type: string; sent: boolean }>
+  >([
+    {
+      id: "EVT-1",
+      title: "Annual Squash Open Tournament",
+      date: "2026-06-05",
+      type: "Tournament",
+      sent: true,
+    },
+    {
+      id: "EVT-2",
+      title: "Health & Yoga Wellness Camp",
+      date: "2026-06-12",
+      type: "Wellness",
+      sent: false,
+    },
   ]);
   const [newEvent, setNewEvent] = useState({ title: "", date: "", type: "Tournament" });
 
@@ -112,7 +187,13 @@ function MembersManager() {
       if (filter === "dues") return m.dues > 0;
       return true;
     })
-    .filter((m) => !search || m.name.toLowerCase().includes(search.toLowerCase()) || m.phone.includes(search) || m.email.toLowerCase().includes(search.toLowerCase()));
+    .filter(
+      (m) =>
+        !search ||
+        m.name.toLowerCase().includes(search.toLowerCase()) ||
+        m.phone.includes(search) ||
+        m.email.toLowerCase().includes(search.toLowerCase()),
+    );
 
   const activeCount = members.filter((m) => m.active).length;
   const totalDues = members.reduce((s, m) => s + m.dues, 0);
@@ -132,7 +213,7 @@ function MembersManager() {
 
     setTimeout(() => {
       setIsKycVerifying(false);
-      
+
       addMember({
         name: kycForm.name,
         phone: kycForm.phone,
@@ -157,7 +238,15 @@ function MembersManager() {
       }
 
       toast.success("e-KYC verified! Member registered successfully.");
-      setKycForm({ name: "", phone: "", email: "", aadhaar: "", dependentName: "", relation: "Son", biometricSigned: false });
+      setKycForm({
+        name: "",
+        phone: "",
+        email: "",
+        aadhaar: "",
+        dependentName: "",
+        relation: "Son",
+        biometricSigned: false,
+      });
       setActiveTab("list");
     }, 1800);
   };
@@ -176,7 +265,12 @@ function MembersManager() {
       id: `PAY-${Math.floor(903 + Math.random() * 100)}`,
       name: mem.name,
       amount: paymentAmount,
-      method: paymentMethod === "autopay" ? "UPI AutoPay 2.0" : paymentMethod === "card" ? "Credit Card" : "Cash",
+      method:
+        paymentMethod === "autopay"
+          ? "UPI AutoPay 2.0"
+          : paymentMethod === "card"
+            ? "Credit Card"
+            : "Cash",
       date: new Date().toISOString().slice(0, 10),
       ref: refNo,
     };
@@ -213,15 +307,24 @@ function MembersManager() {
     const updatedGuests = [newGst, ...guests];
     setGuests(updatedGuests);
     saveCache("raktix-guests", updatedGuests);
-    setGuestForm({ name: "", phone: "", aadhaar: "", hostId: members[0]?.id || "", relationship: "Friend" });
+    setGuestForm({
+      name: "",
+      phone: "",
+      aadhaar: "",
+      hostId: members[0]?.id || "",
+      relationship: "Friend",
+    });
     toast.success(`Guest pass generated! Fee calculated: ${inr(guestFee)}`);
   };
 
   const handleGuestCheckout = (id: string) => {
     const updated = guests.map((g) =>
       g.id === id
-        ? { ...g, exitTime: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }
-        : g
+        ? {
+            ...g,
+            exitTime: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          }
+        : g,
     );
     setGuests(updated);
     saveCache("raktix-guests", updated);
@@ -256,7 +359,6 @@ function MembersManager() {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
-      
       {/* Immersive operations navigation bar */}
       <header className="px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3 border-b border-border bg-card/90 backdrop-blur sticky top-0 z-30">
         <div className="flex items-center justify-between mb-3">
@@ -264,7 +366,9 @@ function MembersManager() {
             <h1 className="font-display font-extrabold text-lg tracking-tight text-foreground">
               Operations Console
             </h1>
-            <p className="text-[10px] text-muted-foreground font-semibold tracking-wider uppercase">Raktix ClubMan</p>
+            <p className="text-[10px] text-muted-foreground font-semibold tracking-wider uppercase">
+              Raktix ClubMan
+            </p>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted border border-border text-[10px] font-bold text-muted-foreground">
             <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
@@ -293,7 +397,9 @@ function MembersManager() {
                     : "bg-muted text-muted-foreground border-input hover:text-foreground"
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${active ? "text-primary" : "text-muted-foreground"}`} />
+                <Icon
+                  className={`w-3.5 h-3.5 ${active ? "text-primary" : "text-muted-foreground"}`}
+                />
                 <span>{tab.label}</span>
               </button>
             );
@@ -303,7 +409,6 @@ function MembersManager() {
 
       {/* Dynamic modules container */}
       <main className="flex-1 p-4 space-y-4 pb-28">
-        
         {/* =========================================================
             TAB 1: MEMBERS SEARCHABLE ACTIVE LIST
            ========================================================= */}
@@ -312,7 +417,9 @@ function MembersManager() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-bold text-foreground">Member Directory</p>
-                <p className="text-[10px] text-muted-foreground">{activeCount} active · {inr(totalDues)} outstanding dues</p>
+                <p className="text-[10px] text-muted-foreground">
+                  {activeCount} active · {inr(totalDues)} outstanding dues
+                </p>
               </div>
               <button
                 onClick={() => setShowAdd(true)}
@@ -341,7 +448,9 @@ function MembersManager() {
                     key={f}
                     onClick={() => setFilter(f)}
                     className={`py-1 rounded text-[10px] font-bold capitalize transition ${
-                      filter === f ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                      filter === f
+                        ? "bg-card text-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     {f === "dues" ? "With Dues" : f}
@@ -349,10 +458,13 @@ function MembersManager() {
                 ))}
               </div>
             </div>
-             {/* Directory list cards */}
+            {/* Directory list cards */}
             <div className="space-y-2">
               {filteredMembers.map((m) => (
-                <div key={m.id} className="p-3 bg-card border border-border rounded-2xl flex items-center justify-between text-xs hover:border-primary/50 transition">
+                <div
+                  key={m.id}
+                  className="p-3 bg-card border border-border rounded-2xl flex items-center justify-between text-xs hover:border-primary/50 transition"
+                >
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-muted border border-input flex items-center justify-center text-sm font-extrabold text-foreground">
                       {m.name.charAt(0)}
@@ -360,14 +472,26 @@ function MembersManager() {
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-1.5">
                         <span className="font-bold text-foreground">{m.name}</span>
-                        <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                          m.membershipType === "VIP" ? "bg-warning/10 text-warning-foreground border border-warning/20" :
-                          m.membershipType === "Premium" ? "bg-primary/10 text-primary border border-primary/20" :
-                          "bg-muted text-muted-foreground border border-border"
-                        }`}>{m.membershipType}</span>
+                        <span
+                          className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                            m.membershipType === "VIP"
+                              ? "bg-warning/10 text-warning-foreground border border-warning/20"
+                              : m.membershipType === "Premium"
+                                ? "bg-primary/10 text-primary border border-primary/20"
+                                : "bg-muted text-muted-foreground border border-border"
+                          }`}
+                        >
+                          {m.membershipType}
+                        </span>
                       </div>
-                      <span className="text-xs text-muted-foreground flex items-center gap-1"><Phone className="w-3 h-3 text-muted-foreground" /> {m.phone}</span>
-                      {m.dues > 0 && <span className="text-xs text-warning-foreground font-bold block">Dues: {inr(m.dues)}</span>}
+                      <span className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Phone className="w-3 h-3 text-muted-foreground" /> {m.phone}
+                      </span>
+                      {m.dues > 0 && (
+                        <span className="text-xs text-warning-foreground font-bold block">
+                          Dues: {inr(m.dues)}
+                        </span>
+                      )}
                     </div>
                   </div>
                   <button
@@ -399,16 +523,24 @@ function MembersManager() {
                 <h3 className="font-bold text-sm text-foreground">Aadhaar KYC Registration</h3>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Registers new members by cross-referencing national databases. Automatically links dependent family quotas DPM to ensure transparent physical entries.
+                Registers new members by cross-referencing national databases. Automatically links
+                dependent family quotas DPM to ensure transparent physical entries.
               </p>
             </div>
 
-            <form onSubmit={handleRegisterKyc} className="p-4 bg-card border border-border rounded-2xl space-y-3">
-              <span className="text-[10px] text-muted-foreground font-bold uppercase block pb-2 border-b border-border">e-KYC Form</span>
-              
+            <form
+              onSubmit={handleRegisterKyc}
+              className="p-4 bg-card border border-border rounded-2xl space-y-3"
+            >
+              <span className="text-[10px] text-muted-foreground font-bold uppercase block pb-2 border-b border-border">
+                e-KYC Form
+              </span>
+
               <div className="space-y-2.5">
                 <div>
-                  <label className="text-[9px] text-muted-foreground uppercase font-bold">Member Name</label>
+                  <label className="text-[9px] text-muted-foreground uppercase font-bold">
+                    Member Name
+                  </label>
                   <input
                     type="text"
                     required
@@ -421,7 +553,9 @@ function MembersManager() {
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[9px] text-muted-foreground uppercase font-bold">Phone Number</label>
+                    <label className="text-[9px] text-muted-foreground uppercase font-bold">
+                      Phone Number
+                    </label>
                     <input
                       type="tel"
                       required
@@ -432,7 +566,9 @@ function MembersManager() {
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] text-muted-foreground uppercase font-bold">Aadhaar UID ID (12-Digit)</label>
+                    <label className="text-[9px] text-muted-foreground uppercase font-bold">
+                      Aadhaar UID ID (12-Digit)
+                    </label>
                     <input
                       type="number"
                       required
@@ -445,7 +581,9 @@ function MembersManager() {
                 </div>
 
                 <div>
-                  <label className="text-[9px] text-muted-foreground uppercase font-bold">Email Address</label>
+                  <label className="text-[9px] text-muted-foreground uppercase font-bold">
+                    Email Address
+                  </label>
                   <input
                     type="email"
                     value={kycForm.email}
@@ -485,14 +623,22 @@ function MembersManager() {
                 {/* Biometric signing toggle */}
                 <div className="flex items-center justify-between p-3 bg-background border border-border rounded-xl text-xs">
                   <div className="space-y-0.5">
-                    <span className="font-bold text-foreground block">Biometric Fingerprint Enrollment</span>
-                    <span className="text-muted-foreground text-[10px]">Sign local enclave keys instantly</span>
+                    <span className="font-bold text-foreground block">
+                      Biometric Fingerprint Enrollment
+                    </span>
+                    <span className="text-muted-foreground text-[10px]">
+                      Sign local enclave keys instantly
+                    </span>
                   </div>
                   <button
                     type="button"
-                    onClick={() => setKycForm({ ...kycForm, biometricSigned: !kycForm.biometricSigned })}
+                    onClick={() =>
+                      setKycForm({ ...kycForm, biometricSigned: !kycForm.biometricSigned })
+                    }
                     className={`px-3 py-1 rounded-full font-bold text-[10px] border transition-all ${
-                      kycForm.biometricSigned ? "bg-success/20 text-success border-success/30" : "bg-muted text-muted-foreground border-input"
+                      kycForm.biometricSigned
+                        ? "bg-success/20 text-success border-success/30"
+                        : "bg-muted text-muted-foreground border-input"
                     }`}
                   >
                     {kycForm.biometricSigned ? "SIGNED" : "UNENROLLED"}
@@ -528,20 +674,27 @@ function MembersManager() {
             <div className="p-4 rounded-2xl bg-card border border-border space-y-2">
               <div className="flex items-center gap-2 text-primary">
                 <CreditCard className="w-5 h-5" />
-                <h3 className="font-bold text-sm text-foreground">Outstanding Ledgers & Payments</h3>
+                <h3 className="font-bold text-sm text-foreground">
+                  Outstanding Ledgers & Payments
+                </h3>
               </div>
               <p className="text-xs text-muted-foreground">
-                Capture outstanding member dues, track payments, trigger UPI AutoPay 2.0 checkout, and re-print clean tax-compliant receipts.
+                Capture outstanding member dues, track payments, trigger UPI AutoPay 2.0 checkout,
+                and re-print clean tax-compliant receipts.
               </p>
             </div>
 
             {/* Payment form */}
             <div className="p-4 bg-card border border-border rounded-2xl space-y-3">
-              <span className="text-[10px] text-muted-foreground font-bold uppercase block pb-2 border-b border-border">Record Ledger Settlement</span>
-              
+              <span className="text-[10px] text-muted-foreground font-bold uppercase block pb-2 border-b border-border">
+                Record Ledger Settlement
+              </span>
+
               <div className="space-y-2.5">
                 <div>
-                  <label className="text-[9px] text-muted-foreground uppercase font-bold">Select Active Member</label>
+                  <label className="text-[9px] text-muted-foreground uppercase font-bold">
+                    Select Active Member
+                  </label>
                   <select
                     value={selectedMemberId}
                     onChange={(e) => setSelectedMemberId(e.target.value)}
@@ -557,7 +710,9 @@ function MembersManager() {
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[9px] text-muted-foreground uppercase font-bold">Settlement Amount (₹)</label>
+                    <label className="text-[9px] text-muted-foreground uppercase font-bold">
+                      Settlement Amount (₹)
+                    </label>
                     <input
                       type="number"
                       value={paymentAmount}
@@ -566,7 +721,9 @@ function MembersManager() {
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] text-muted-foreground uppercase font-bold">Payment Method</label>
+                    <label className="text-[9px] text-muted-foreground uppercase font-bold">
+                      Payment Method
+                    </label>
                     <select
                       value={paymentMethod}
                       onChange={(e) => setPaymentMethod(e.target.value as any)}
@@ -592,7 +749,7 @@ function MembersManager() {
             {activeReceipt && (
               <div className="p-4 bg-card border-2 border-primary/40 rounded-2xl space-y-3 shadow-elegant relative overflow-hidden animate-scaleIn">
                 <div className="absolute top-0 right-0 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-                
+
                 <div className="flex items-center justify-between border-b border-border pb-2.5">
                   <div className="flex items-center gap-1 text-[10px] font-bold text-foreground">
                     <Receipt className="w-4 h-4 text-primary" />
@@ -654,7 +811,9 @@ function MembersManager() {
 
             {/* Payment history */}
             <div className="p-4 bg-card border border-border rounded-2xl space-y-3">
-              <span className="text-[10px] text-muted-foreground font-bold uppercase block">Recent Settlements History</span>
+              <span className="text-[10px] text-muted-foreground font-bold uppercase block">
+                Recent Settlements History
+              </span>
               <div className="space-y-2">
                 {paymentHistory.map((item) => (
                   <div
@@ -663,12 +822,18 @@ function MembersManager() {
                     className="p-3 bg-background border border-border rounded-xl flex items-center justify-between text-xs hover:border-primary/50 transition cursor-pointer"
                   >
                     <div>
-                      <span className="font-bold text-foreground block">{item.name} ({item.id})</span>
-                      <span className="text-[10px] text-muted-foreground">{item.method} · {item.date}</span>
+                      <span className="font-bold text-foreground block">
+                        {item.name} ({item.id})
+                      </span>
+                      <span className="text-[10px] text-muted-foreground">
+                        {item.method} · {item.date}
+                      </span>
                     </div>
                     <div className="text-right">
                       <span className="font-bold text-primary block">{inr(item.amount)}</span>
-                      <span className="text-[10px] text-muted-foreground font-mono block">{item.ref}</span>
+                      <span className="text-[10px] text-muted-foreground font-mono block">
+                        {item.ref}
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -688,35 +853,51 @@ function MembersManager() {
                 <h3 className="font-bold text-sm text-foreground">Guest Fee & Turnstile Kiosk</h3>
               </div>
               <p className="text-xs text-muted-foreground">
-                Register visitors, calculate guest entry fees (SAC 999599 + GST), generate dynamic access QR codes, and monitor real-time entry logs.
+                Register visitors, calculate guest entry fees (SAC 999599 + GST), generate dynamic
+                access QR codes, and monitor real-time entry logs.
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div className="p-3 rounded-xl bg-card border border-border flex flex-col justify-between">
-                <span className="text-[9px] text-muted-foreground uppercase font-bold block mb-1">Guest Entry Fee</span>
+                <span className="text-[9px] text-muted-foreground uppercase font-bold block mb-1">
+                  Guest Entry Fee
+                </span>
                 <div>
                   <span className="text-lg font-black text-foreground">₹500 / day</span>
-                  <span className="text-[9px] text-muted-foreground block">+18% Recreational GST (₹90)</span>
+                  <span className="text-[9px] text-muted-foreground block">
+                    +18% Recreational GST (₹90)
+                  </span>
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-card border border-border flex flex-col justify-between">
-                <span className="text-[9px] text-muted-foreground uppercase font-bold block mb-1">Tax Code SAC</span>
+                <span className="text-[9px] text-muted-foreground uppercase font-bold block mb-1">
+                  Tax Code SAC
+                </span>
                 <div>
                   <span className="text-lg font-black text-primary">SAC 999599</span>
-                  <span className="text-[9px] text-muted-foreground block">Social Recreation Services</span>
+                  <span className="text-[9px] text-muted-foreground block">
+                    Social Recreation Services
+                  </span>
                 </div>
               </div>
             </div>
 
             {/* Guest registration form */}
-            <form onSubmit={handleAddGuest} className="p-4 bg-card border border-border rounded-2xl space-y-3">
-              <span className="text-[10px] text-muted-foreground font-bold uppercase block pb-2 border-b border-border">Register Visitor</span>
-              
+            <form
+              onSubmit={handleAddGuest}
+              className="p-4 bg-card border border-border rounded-2xl space-y-3"
+            >
+              <span className="text-[10px] text-muted-foreground font-bold uppercase block pb-2 border-b border-border">
+                Register Visitor
+              </span>
+
               <div className="space-y-2.5">
                 <div>
-                  <label className="text-[9px] text-muted-foreground uppercase font-bold">Visitor Name</label>
+                  <label className="text-[9px] text-muted-foreground uppercase font-bold">
+                    Visitor Name
+                  </label>
                   <input
                     type="text"
                     required
@@ -729,7 +910,9 @@ function MembersManager() {
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[9px] text-muted-foreground uppercase font-bold">Visitor Phone</label>
+                    <label className="text-[9px] text-muted-foreground uppercase font-bold">
+                      Visitor Phone
+                    </label>
                     <input
                       type="tel"
                       required
@@ -740,7 +923,9 @@ function MembersManager() {
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] text-muted-foreground uppercase font-bold">Aadhaar (Visitor KYC)</label>
+                    <label className="text-[9px] text-muted-foreground uppercase font-bold">
+                      Aadhaar (Visitor KYC)
+                    </label>
                     <input
                       type="number"
                       required
@@ -754,19 +939,25 @@ function MembersManager() {
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[9px] text-muted-foreground uppercase font-bold">Host Member</label>
+                    <label className="text-[9px] text-muted-foreground uppercase font-bold">
+                      Host Member
+                    </label>
                     <select
                       value={guestForm.hostId}
                       onChange={(e) => setGuestForm({ ...guestForm, hostId: e.target.value })}
                       className="w-full mt-1 px-3 py-2 bg-muted border border-input rounded-xl text-xs text-foreground focus:outline-none"
                     >
                       {members.map((m) => (
-                        <option key={m.id} value={m.id}>{m.name}</option>
+                        <option key={m.id} value={m.id}>
+                          {m.name}
+                        </option>
                       ))}
                     </select>
                   </div>
                   <div>
-                    <label className="text-[9px] text-muted-foreground uppercase font-bold">Relationship</label>
+                    <label className="text-[9px] text-muted-foreground uppercase font-bold">
+                      Relationship
+                    </label>
                     <select
                       value={guestForm.relationship}
                       onChange={(e) => setGuestForm({ ...guestForm, relationship: e.target.value })}
@@ -790,8 +981,10 @@ function MembersManager() {
 
             {/* Dynamic Guest QR kiosk */}
             <div className="p-4 bg-card border border-border rounded-2xl flex flex-col items-center justify-center text-center space-y-3">
-              <span className="text-[10px] text-muted-foreground font-bold uppercase block self-start">Active Guest Turnstile QR Pass</span>
-              
+              <span className="text-[10px] text-muted-foreground font-bold uppercase block self-start">
+                Active Guest Turnstile QR Pass
+              </span>
+
               <div className="p-2.5 bg-white border border-border rounded-xl">
                 <svg width="100" height="100" viewBox="0 0 100 100" className="text-black">
                   <rect width="100" height="100" fill="white" />
@@ -816,7 +1009,9 @@ function MembersManager() {
               </div>
 
               <div>
-                <span className="font-mono text-xs text-foreground block font-extrabold">{guestQrToken}</span>
+                <span className="font-mono text-xs text-foreground block font-extrabold">
+                  {guestQrToken}
+                </span>
                 <span className="text-[9px] text-muted-foreground flex items-center gap-1 justify-center mt-1 font-bold">
                   <Clock className="w-3.5 h-3.5 text-primary" /> Token rotates in {guestQrTimer}s
                 </span>
@@ -825,14 +1020,25 @@ function MembersManager() {
 
             {/* Guest Log list */}
             <div className="p-4 bg-card border border-border rounded-2xl space-y-3">
-              <span className="text-[10px] text-muted-foreground font-bold uppercase block pb-1 border-b border-border">Live Visitor Turnstile Logs</span>
+              <span className="text-[10px] text-muted-foreground font-bold uppercase block pb-1 border-b border-border">
+                Live Visitor Turnstile Logs
+              </span>
               <div className="space-y-2">
                 {guests.map((g) => (
-                  <div key={g.id} className="p-3 bg-background border border-border rounded-xl flex items-center justify-between text-xs">
+                  <div
+                    key={g.id}
+                    className="p-3 bg-background border border-border rounded-xl flex items-center justify-between text-xs"
+                  >
                     <div>
-                      <span className="font-bold text-foreground block">{g.name} ({g.id})</span>
-                      <span className="text-[10px] text-muted-foreground">Host: {g.hostName} · Fee: {inr(g.fee)}</span>
-                      <span className="text-[10px] text-muted-foreground block">Check-In: {g.entryTime} {g.exitTime && `· Check-Out: ${g.exitTime}`}</span>
+                      <span className="font-bold text-foreground block">
+                        {g.name} ({g.id})
+                      </span>
+                      <span className="text-[10px] text-muted-foreground">
+                        Host: {g.hostName} · Fee: {inr(g.fee)}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground block">
+                        Check-In: {g.entryTime} {g.exitTime && `· Check-Out: ${g.exitTime}`}
+                      </span>
                     </div>
                     <div>
                       {!g.exitTime ? (
@@ -866,17 +1072,25 @@ function MembersManager() {
                 <h3 className="font-bold text-sm text-foreground">Tournament Broadcast Hub</h3>
               </div>
               <p className="text-xs text-muted-foreground">
-                Publish club tournaments or wellness events, draft digitized Committee Meeting Packs, and broadcast announcements via Meta-compliant templates.
+                Publish club tournaments or wellness events, draft digitized Committee Meeting
+                Packs, and broadcast announcements via Meta-compliant templates.
               </p>
             </div>
 
             {/* Create event form */}
-            <form onSubmit={handleCreateEvent} className="p-4 bg-card border border-border rounded-2xl space-y-3">
-              <span className="text-[10px] text-muted-foreground font-bold uppercase block pb-2 border-b border-border">Publish Event / Tournament</span>
-              
+            <form
+              onSubmit={handleCreateEvent}
+              className="p-4 bg-card border border-border rounded-2xl space-y-3"
+            >
+              <span className="text-[10px] text-muted-foreground font-bold uppercase block pb-2 border-b border-border">
+                Publish Event / Tournament
+              </span>
+
               <div className="space-y-2.5">
                 <div>
-                  <label className="text-[9px] text-muted-foreground uppercase font-bold">Event Title</label>
+                  <label className="text-[9px] text-muted-foreground uppercase font-bold">
+                    Event Title
+                  </label>
                   <input
                     type="text"
                     required
@@ -889,7 +1103,9 @@ function MembersManager() {
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[9px] text-muted-foreground uppercase font-bold">Start Date</label>
+                    <label className="text-[9px] text-muted-foreground uppercase font-bold">
+                      Start Date
+                    </label>
                     <input
                       type="date"
                       required
@@ -899,7 +1115,9 @@ function MembersManager() {
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] text-muted-foreground uppercase font-bold">Event Type</label>
+                    <label className="text-[9px] text-muted-foreground uppercase font-bold">
+                      Event Type
+                    </label>
                     <select
                       value={newEvent.type}
                       onChange={(e) => setNewEvent({ ...newEvent, type: e.target.value })}
@@ -923,17 +1141,24 @@ function MembersManager() {
 
             {/* Event list broadcaster */}
             <div className="p-4 bg-card border border-border rounded-2xl space-y-3">
-              <span className="text-[10px] text-muted-foreground font-bold uppercase block pb-1 border-b border-border">Broadcast Announcements Portal</span>
+              <span className="text-[10px] text-muted-foreground font-bold uppercase block pb-1 border-b border-border">
+                Broadcast Announcements Portal
+              </span>
               <div className="space-y-2">
                 {events.map((evt) => (
-                  <div key={evt.id} className="p-3 bg-background border border-border rounded-xl flex items-center justify-between text-xs">
+                  <div
+                    key={evt.id}
+                    className="p-3 bg-background border border-border rounded-xl flex items-center justify-between text-xs"
+                  >
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-xl bg-card border border-border flex items-center justify-center text-primary shadow-sm">
                         <Award className="w-4 h-4" />
                       </div>
                       <div>
                         <span className="font-bold text-foreground block">{evt.title}</span>
-                        <span className="text-[10px] text-muted-foreground">{evt.type} · Starts {evt.date}</span>
+                        <span className="text-[10px] text-muted-foreground">
+                          {evt.type} · Starts {evt.date}
+                        </span>
                       </div>
                     </div>
                     <div>
@@ -971,27 +1196,28 @@ function MembersManager() {
         />
       )}
 
-      {editId && (() => {
-        const mem = members.find((m) => m.id === editId);
-        if (!mem) return null;
-        return (
-          <MemberForm
-            title="Edit Member"
-            initial={mem}
-            onClose={() => setEditId(null)}
-            onSave={(m) => {
-              updateMember(editId, m);
-              setEditId(null);
-              toast.success("Member updated!");
-            }}
-            onDelete={() => {
-              deleteMember(editId);
-              setEditId(null);
-              toast("Member removed");
-            }}
-          />
-        );
-      })()}
+      {editId &&
+        (() => {
+          const mem = members.find((m) => m.id === editId);
+          if (!mem) return null;
+          return (
+            <MemberForm
+              title="Edit Member"
+              initial={mem}
+              onClose={() => setEditId(null)}
+              onSave={(m) => {
+                updateMember(editId, m);
+                setEditId(null);
+                toast.success("Member updated!");
+              }}
+              onDelete={() => {
+                deleteMember(editId);
+                setEditId(null);
+                toast("Member removed");
+              }}
+            />
+          );
+        })()}
     </div>
   );
 }
@@ -1008,7 +1234,13 @@ type MemberFormData = {
   dues: number;
 };
 
-function MemberForm({ title, initial, onClose, onSave, onDelete }: {
+function MemberForm({
+  title,
+  initial,
+  onClose,
+  onSave,
+  onDelete,
+}: {
   title: string;
   initial?: MemberFormData;
   onClose: () => void;
@@ -1028,35 +1260,59 @@ function MemberForm({ title, initial, onClose, onSave, onDelete }: {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-end justify-center" onClick={onClose}>
-      <div className="bg-card border border-border w-full max-w-md rounded-t-3xl max-h-[92dvh] overflow-y-auto text-foreground" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="bg-card border border-border w-full max-w-md rounded-t-3xl max-h-[92dvh] overflow-y-auto text-foreground"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-display font-bold text-lg">{title}</h3>
-            <button onClick={onClose} className="p-1.5 rounded hover:bg-muted text-muted-foreground" aria-label="Close"><X className="w-4 h-4"/></button>
+            <button
+              onClick={onClose}
+              className="p-1.5 rounded hover:bg-muted text-muted-foreground"
+              aria-label="Close"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
 
           <div className="space-y-3">
             <InputField
-              label="Name" type="text" inputMode="text" autoComplete="name"
-              value={form.name} onChange={(v) => setForm({ ...form, name: v })}
+              label="Name"
+              type="text"
+              inputMode="text"
+              autoComplete="name"
+              value={form.name}
+              onChange={(v) => setForm({ ...form, name: v })}
               placeholder="Full name"
             />
             <InputField
-              label="Phone" type="tel" inputMode="tel" autoComplete="tel"
-              value={form.phone} onChange={(v) => setForm({ ...form, phone: v })}
+              label="Phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              value={form.phone}
+              onChange={(v) => setForm({ ...form, phone: v })}
               placeholder="+91 98765 43210"
             />
             <InputField
-              label="Email" type="email" inputMode="email" autoComplete="email"
-              value={form.email} onChange={(v) => setForm({ ...form, email: v })}
+              label="Email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              value={form.email}
+              onChange={(v) => setForm({ ...form, email: v })}
               placeholder="email@example.com"
             />
             <div>
-              <label className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">Membership</label>
+              <label className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">
+                Membership
+              </label>
               <div className="grid grid-cols-3 gap-2 mt-1">
                 {(["Regular", "Premium", "VIP"] as const).map((t) => (
                   <button
-                    key={t} type="button"
+                    key={t}
+                    type="button"
                     onClick={() => setForm({ ...form, membershipType: t })}
                     className={`py-2 rounded-xl text-xs font-semibold border-2 transition ${form.membershipType === t ? "border-primary bg-primary/5 text-primary" : "border-input bg-muted text-muted-foreground"}`}
                   >
@@ -1066,15 +1322,23 @@ function MemberForm({ title, initial, onClose, onSave, onDelete }: {
               </div>
             </div>
             <InputField
-              label="Outstanding Dues (₹)" type="number" inputMode="numeric"
-              value={String(form.dues)} onChange={(v) => setForm({ ...form, dues: Math.max(0, Number(v) || 0) })}
+              label="Outstanding Dues (₹)"
+              type="number"
+              inputMode="numeric"
+              value={String(form.dues)}
+              onChange={(v) => setForm({ ...form, dues: Math.max(0, Number(v) || 0) })}
               placeholder="0"
             />
             <div className="flex items-center justify-between p-3 bg-background border border-border rounded-xl">
               <span className="text-sm">Active member</span>
-              <button type="button" onClick={() => setForm({ ...form, active: !form.active })}
-                className={`relative w-10 h-6 rounded-full transition ${form.active ? "bg-primary" : "bg-muted"}`}>
-                <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-background transition ${form.active ? "left-[1.125rem]" : "left-0.5"}`}/>
+              <button
+                type="button"
+                onClick={() => setForm({ ...form, active: !form.active })}
+                className={`relative w-10 h-6 rounded-full transition ${form.active ? "bg-primary" : "bg-muted"}`}
+              >
+                <span
+                  className={`absolute top-0.5 w-5 h-5 rounded-full bg-background transition ${form.active ? "left-[1.125rem]" : "left-0.5"}`}
+                />
               </button>
             </div>
 
@@ -1084,7 +1348,7 @@ function MemberForm({ title, initial, onClose, onSave, onDelete }: {
               disabled={!valid}
               className="w-full py-3 rounded-xl bg-primary-gradient text-primary-foreground font-semibold flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.98] transition shadow-elegant"
             >
-              <Check className="w-4 h-4"/> Save Member Profile
+              <Check className="w-4 h-4" /> Save Member Profile
             </button>
 
             {onDelete && (
@@ -1093,7 +1357,7 @@ function MemberForm({ title, initial, onClose, onSave, onDelete }: {
                 onClick={onDelete}
                 className="w-full py-2.5 rounded-xl bg-muted text-destructive font-semibold text-sm flex items-center justify-center gap-2 border border-input"
               >
-                <Trash2 className="w-3.5 h-3.5"/> Remove Member
+                <Trash2 className="w-3.5 h-3.5" /> Remove Member
               </button>
             )}
           </div>
@@ -1103,13 +1367,28 @@ function MemberForm({ title, initial, onClose, onSave, onDelete }: {
   );
 }
 
-function InputField({ label, value, onChange, placeholder, type = "text", inputMode, autoComplete }: {
-  label: string; value: string; onChange: (v: string) => void; placeholder: string;
-  type?: string; inputMode?: string; autoComplete?: string;
+function InputField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  type = "text",
+  inputMode,
+  autoComplete,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder: string;
+  type?: string;
+  inputMode?: string;
+  autoComplete?: string;
 }) {
   return (
     <div>
-      <label className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">{label}</label>
+      <label className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">
+        {label}
+      </label>
       <input
         type={type}
         inputMode={inputMode as any}

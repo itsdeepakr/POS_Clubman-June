@@ -16,7 +16,7 @@ import {
   Calendar,
   CheckCircle2,
   XCircle,
-  AlertCircle
+  AlertCircle,
 } from "lucide-react";
 
 interface EmojiIconProps {
@@ -24,7 +24,10 @@ interface EmojiIconProps {
   className?: string;
 }
 
-export const EmojiIcon: React.FC<EmojiIconProps> = ({ emoji, className = "w-5 h-5 text-primary" }) => {
+export const EmojiIcon: React.FC<EmojiIconProps> = ({
+  emoji,
+  className = "w-5 h-5 text-primary",
+}) => {
   // Map standard emojis used in the app to Lucide React icons
   switch (emoji) {
     // Facility Emojis
@@ -44,7 +47,7 @@ export const EmojiIcon: React.FC<EmojiIconProps> = ({ emoji, className = "w-5 h-
       return <Bed className={className} />;
     case "🏋️":
       return <Dumbbell className={className} />;
-    
+
     // UI details
     case "📞":
       return <Phone className={className} />;
@@ -62,7 +65,7 @@ export const EmojiIcon: React.FC<EmojiIconProps> = ({ emoji, className = "w-5 h-
       return <XCircle className={className} />;
     case "⚠️":
       return <AlertCircle className={className} />;
-      
+
     default:
       // Fallback to text if no matching emoji icon is found
       return <span className="text-xl leading-none">{emoji}</span>;

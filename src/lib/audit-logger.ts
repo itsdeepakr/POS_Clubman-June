@@ -23,7 +23,7 @@ async function calculateBlockHash(
   operatorId: string,
   managerId: string,
   details: string,
-  prevHash: string
+  prevHash: string,
 ): Promise<string> {
   const enc = new TextEncoder();
   const text = `${timestamp}:${action}:${operatorId}:${managerId}:${details}:${prevHash}`;
@@ -41,19 +41,19 @@ export async function appendAuditLog(
   action: AuditLogEntry["action"],
   operatorId: string,
   managerId: string,
-  details: string
+  details: string,
 ): Promise<AuditLogEntry[]> {
   const timestamp = Date.now();
   const prevEntry = chain[chain.length - 1];
   const prevHash = prevEntry ? prevEntry.hash : "GENESIS-BLOCK-HASH-0000000000";
-  
+
   const hash = await calculateBlockHash(
     timestamp,
     action,
     operatorId,
     managerId,
     details,
-    prevHash
+    prevHash,
   );
 
   const newEntry: AuditLogEntry = {
@@ -76,7 +76,7 @@ export async function appendAuditLog(
  */
 export async function verifyAuditChain(chain: AuditLogEntry[]): Promise<boolean> {
   if (chain.length === 0) return true;
-  
+
   for (let i = 0; i < chain.length; i++) {
     const entry = chain[i];
     const prevEntry = chain[i - 1];
@@ -95,7 +95,7 @@ export async function verifyAuditChain(chain: AuditLogEntry[]): Promise<boolean>
       entry.operatorId,
       entry.managerId,
       entry.details,
-      entry.prevHash
+      entry.prevHash,
     );
 
     // 3. Verify block content was not edited

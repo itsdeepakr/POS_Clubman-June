@@ -2,21 +2,44 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { useRaktix, inr, orderTotals } from "@/lib/raktix-store";
 import { CATEGORIES, TABLES, type Category } from "@/lib/raktix-data";
-import { Search, Plus, Minus, Trash2, QrCode, Check, ShieldCheck, Clock, ChefHat } from "lucide-react";
+import {
+  Search,
+  Plus,
+  Minus,
+  Trash2,
+  QrCode,
+  Check,
+  ShieldCheck,
+  Clock,
+  ChefHat,
+} from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/customer")({
   head: () => ({
     meta: [
       { title: "Raktix POS — Customer Self-Order" },
-      { name: "description", content: "Self-service dining portal: scan QR, place order, waiter verification." },
+      {
+        name: "description",
+        content: "Self-service dining portal: scan QR, place order, waiter verification.",
+      },
     ],
   }),
   component: CustomerPortal,
 });
 
 function CustomerPortal() {
-  const { menu, cart, addToCart, setCartQty, setCartTable, clearCart, placeKOT, orders, advanceKDS } = useRaktix();
+  const {
+    menu,
+    cart,
+    addToCart,
+    setCartQty,
+    setCartTable,
+    clearCart,
+    placeKOT,
+    orders,
+    advanceKDS,
+  } = useRaktix();
   const [selectedTable, setSelectedTable] = useState("T4");
   const [activeStep, setActiveStep] = useState<"scan" | "menu">("scan");
   const [category, setCategory] = useState<Category | "All">("All");
@@ -32,7 +55,7 @@ function CustomerPortal() {
         m.available &&
         (category === "All" || m.category === category) &&
         (!vegOnly || m.veg) &&
-        (searchQuery === "" || m.name.toLowerCase().includes(searchQuery.toLowerCase()))
+        (searchQuery === "" || m.name.toLowerCase().includes(searchQuery.toLowerCase())),
     );
   }, [menu, category, searchQuery, vegOnly]);
 
@@ -43,7 +66,9 @@ function CustomerPortal() {
     setCartTable(table);
     setSelectedTable(table);
     setActiveStep("menu");
-    toast.success(`Table QR Verified!`, { description: `Dining session active on Table ${table}.` });
+    toast.success(`Table QR Verified!`, {
+      description: `Dining session active on Table ${table}.`,
+    });
   };
 
   const handlePlaceOrder = () => {
@@ -66,9 +91,13 @@ function CustomerPortal() {
       toast.error("Please enter a valid 4-digit Captain PIN");
       return;
     }
-    if (activeCustomerOrderId) {
-      // Transition order status to "kitchen" representing KOT sent to kitchen
-      advanceKDS(activeCustomerOrderId);
+    if (activeCustomerOrderId && activeOrder) {
+      // Transition order status: open → kitchen (waiter verified, sent to kitchen)
+      // advanceKDS handles: kitchen → ready, ready → served
+      // For "open" orders, we need to first move them to "kitchen" status
+      if (activeOrder.status === "open") {
+        advanceKDS(activeCustomerOrderId); // open → kitchen (handled in store)
+      }
       setWaiterPin("");
       toast.success("Order Verified by Captain Rahul!", {
         description: "Sent directly to KDS. Kitchen has started cooking!",
@@ -81,12 +110,18 @@ function CustomerPortal() {
       {/* Immersive Client Header */}
       <header className="px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3 border-b border-border bg-card/90 backdrop-blur sticky top-0 z-30 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-xl bg-primary-gradient flex items-center justify-center text-white text-base shrink-0 font-extrabold shadow-elegant">R</div>
+          <img
+            src="/raktix-logo.png"
+            alt="Raktix Logo"
+            className="w-9 h-9 object-contain shrink-0"
+          />
           <div>
             <h1 className="font-display font-extrabold text-sm tracking-tight text-foreground">
               Raktix Self-Order
             </h1>
-            <span className="text-[9px] text-muted-foreground font-bold uppercase tracking-wider block">Scan · Order · Dine</span>
+            <span className="text-[9px] text-muted-foreground font-bold uppercase tracking-wider block">
+              Scan · Order · Dine
+            </span>
           </div>
         </div>
         <span className="px-2.5 py-1 rounded-xl bg-muted border border-border text-[9px] font-bold text-muted-foreground uppercase tracking-widest">
@@ -109,14 +144,18 @@ function CustomerPortal() {
             </div>
 
             <div className="space-y-2 text-left">
-              <label className="text-[9px] uppercase tracking-wider font-extrabold text-muted-foreground">Select Table</label>
+              <label className="text-[9px] uppercase tracking-wider font-extrabold text-muted-foreground">
+                Select Table
+              </label>
               <select
                 value={selectedTable}
                 onChange={(e) => setSelectedTable(e.target.value)}
                 className="w-full px-3 py-2.5 rounded-xl bg-muted border border-input text-xs font-bold text-foreground focus:outline-none"
               >
                 {TABLES.map((t) => (
-                  <option key={t} value={t}>Table {t}</option>
+                  <option key={t} value={t}>
+                    Table {t}
+                  </option>
                 ))}
               </select>
             </div>
@@ -155,7 +194,9 @@ function CustomerPortal() {
                       key={cat}
                       onClick={() => setCategory(cat as any)}
                       className={`px-3 py-1.5 rounded-full text-[10px] font-bold uppercase transition ${
-                        category === cat ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                        category === cat
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-muted-foreground"
                       }`}
                     >
                       {cat}
@@ -194,7 +235,9 @@ function CustomerPortal() {
                     )}
                     <div className="flex justify-between items-start">
                       <span className="text-2xl">{m.emoji}</span>
-                      <span className={`w-2 h-2 rounded-full ${m.veg ? "bg-success" : "bg-destructive"}`} />
+                      <span
+                        className={`w-2 h-2 rounded-full ${m.veg ? "bg-success" : "bg-destructive"}`}
+                      />
                     </div>
                     <h3 className="font-bold text-xs text-foreground mt-2.5 truncate">{m.name}</h3>
                     <div className="flex justify-between items-center mt-1">
@@ -212,21 +255,29 @@ function CustomerPortal() {
             {/* Active Order Verification Desk */}
             {activeOrder && (
               <div className="p-4 bg-card border border-border rounded-2xl space-y-3.5 shadow-elegant">
-                <span className="text-[10px] text-muted-foreground font-extrabold uppercase tracking-wider block pb-2 border-b border-border">Order Verification Kiosk</span>
-                
+                <span className="text-[10px] text-muted-foreground font-extrabold uppercase tracking-wider block pb-2 border-b border-border">
+                  Order Verification Kiosk
+                </span>
+
                 {activeOrder.status === "open" ? (
                   <div className="space-y-3">
                     <div className="p-3 bg-warning/10 border border-warning/30 rounded-xl flex items-center gap-2 text-xs">
                       <Clock className="w-4 h-4 text-warning shrink-0 animate-spin" />
                       <div>
-                        <span className="font-bold block text-foreground">Pending Verification</span>
-                        <span className="text-[10px] text-muted-foreground">Order #{activeOrder.id.slice(-5).toUpperCase()} needs Captain Rahul check.</span>
+                        <span className="font-bold block text-foreground">
+                          Pending Verification
+                        </span>
+                        <span className="text-[10px] text-muted-foreground">
+                          Order #{activeOrder.id.slice(-5).toUpperCase()} needs Captain Rahul check.
+                        </span>
                       </div>
                     </div>
 
                     {/* Captain verification popup */}
                     <div className="p-3 bg-muted border border-border rounded-xl space-y-2">
-                      <label className="text-[9px] uppercase tracking-wider font-extrabold text-muted-foreground block">Simulate Captain PIN</label>
+                      <label className="text-[9px] uppercase tracking-wider font-extrabold text-muted-foreground block">
+                        Simulate Captain PIN
+                      </label>
                       <div className="flex gap-2">
                         <input
                           type="password"
@@ -250,7 +301,9 @@ function CustomerPortal() {
                     <ChefHat className="w-7 h-7 text-success shrink-0" />
                     <div>
                       <span className="font-bold block text-foreground">Cooking Started!</span>
-                      <span className="text-[10px] text-muted-foreground">Verified & routed to kitchen. Order state: {activeOrder.status}.</span>
+                      <span className="text-[10px] text-muted-foreground">
+                        Verified & routed to kitchen. Order state: {activeOrder.status}.
+                      </span>
                     </div>
                   </div>
                 )}
@@ -259,24 +312,45 @@ function CustomerPortal() {
 
             {/* Shopping Cart and Totals */}
             <div className="p-4 bg-card border border-border rounded-2xl space-y-3">
-              <span className="text-[10px] text-muted-foreground font-extrabold uppercase tracking-wider block pb-1 border-b border-border">Your Selections</span>
+              <span className="text-[10px] text-muted-foreground font-extrabold uppercase tracking-wider block pb-1 border-b border-border">
+                Your Selections
+              </span>
 
               <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                 {cart.items.length === 0 && (
-                  <p className="text-xs text-muted-foreground text-center py-6">Your cart is empty. Select menu items to place order.</p>
+                  <p className="text-xs text-muted-foreground text-center py-6">
+                    Your cart is empty. Select menu items to place order.
+                  </p>
                 )}
                 {cart.items.map((it) => {
                   const m = menu.find((x) => x.id === it.itemId)!;
                   return (
-                    <div key={it.itemId} className="flex justify-between items-center text-xs p-1.5 bg-muted/40 rounded-lg">
+                    <div
+                      key={it.itemId}
+                      className="flex justify-between items-center text-xs p-1.5 bg-muted/40 rounded-lg"
+                    >
                       <div className="min-w-0 flex-1 pr-2">
-                        <span className="font-bold block truncate">{m.emoji} {m.name}</span>
-                        <span className="text-[10px] text-muted-foreground">{inr(m.price)} each</span>
+                        <span className="font-bold block truncate">
+                          {m.emoji} {m.name}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground">
+                          {inr(m.price)} each
+                        </span>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
-                        <button onClick={() => setCartQty(it.itemId, it.qty - 1)} className="w-6 h-6 bg-background border border-input rounded flex items-center justify-center font-bold">-</button>
+                        <button
+                          onClick={() => setCartQty(it.itemId, it.qty - 1)}
+                          className="w-6 h-6 bg-background border border-input rounded flex items-center justify-center font-bold"
+                        >
+                          -
+                        </button>
                         <span className="w-5 text-center font-bold text-[11px]">{it.qty}</span>
-                        <button onClick={() => setCartQty(it.itemId, it.qty + 1)} className="w-6 h-6 bg-background border border-input rounded flex items-center justify-center font-bold">+</button>
+                        <button
+                          onClick={() => setCartQty(it.itemId, it.qty + 1)}
+                          className="w-6 h-6 bg-background border border-input rounded flex items-center justify-center font-bold"
+                        >
+                          +
+                        </button>
                       </div>
                     </div>
                   );
@@ -286,9 +360,18 @@ function CustomerPortal() {
               {cart.items.length > 0 && (
                 <div className="space-y-3 pt-2 border-t border-border">
                   <div className="space-y-1 text-xs">
-                    <div className="flex justify-between text-muted-foreground"><span>Subtotal</span><span>{inr(totals.sub)}</span></div>
-                    <div className="flex justify-between text-muted-foreground"><span>GST (5%)</span><span>{inr(totals.tax)}</span></div>
-                    <div className="flex justify-between font-bold border-t border-border pt-1 text-primary"><span>Total</span><span>{inr(totals.total)}</span></div>
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>Subtotal</span>
+                      <span>{inr(totals.sub)}</span>
+                    </div>
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>GST (5%)</span>
+                      <span>{inr(totals.tax)}</span>
+                    </div>
+                    <div className="flex justify-between font-bold border-t border-border pt-1 text-primary">
+                      <span>Total</span>
+                      <span>{inr(totals.total)}</span>
+                    </div>
                   </div>
 
                   <div className="flex gap-2">

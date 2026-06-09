@@ -4,11 +4,15 @@
  * Implements high-performance AES-GCM-256 encryption and deterministic SHA-256 salted hashing.
  */
 
-// Stable static salt derived for deterministic lookup hashing
-const DPDP_SALT = "RAKTIX-DPDP-SALT-2026-IMMUTABLE";
+// Salt and key sourced from environment variables for production security.
+// Fallback values are ONLY for local development — production MUST set these env vars.
+const DPDP_SALT =
+  (typeof import.meta !== "undefined" && import.meta.env?.VITE_DPDP_SALT) ||
+  "RAKTIX-DPDP-SALT-2026-IMMUTABLE";
 
-// Local static fallback key if environment variables are unset
-const DEFAULT_KEY_PHRASE = "raktix-group-lifestyle-secure-enclave-key-2026";
+const DEFAULT_KEY_PHRASE =
+  (typeof import.meta !== "undefined" && import.meta.env?.VITE_DPDP_KEY_PHRASE) ||
+  "raktix-group-lifestyle-secure-enclave-key-2026";
 
 /**
  * Derives a cryptographic key from a password phrase using PBKDF2.
@@ -20,7 +24,7 @@ async function deriveKey(phrase: string, salt: string): Promise<CryptoKey> {
     enc.encode(phrase),
     { name: "PBKDF2" },
     false,
-    ["deriveKey"]
+    ["deriveKey"],
   );
 
   return window.crypto.subtle.deriveKey(
@@ -33,7 +37,7 @@ async function deriveKey(phrase: string, salt: string): Promise<CryptoKey> {
     rawKey,
     { name: "AES-GCM", length: 256 },
     false,
-    ["encrypt", "decrypt"]
+    ["encrypt", "decrypt"],
   );
 }
 
@@ -58,14 +62,14 @@ export async function dpdpEncrypt(cleartext: string, customPhrase?: string): Pro
   try {
     const enc = new TextEncoder();
     const key = await deriveKey(customPhrase || DEFAULT_KEY_PHRASE, DPDP_SALT);
-    
+
     // Generate a secure 12-byte initialization vector (IV)
     const iv = window.crypto.getRandomValues(new Uint8Array(12));
-    
+
     const ciphertextBuffer = await window.crypto.subtle.encrypt(
       { name: "AES-GCM", iv },
       key,
-      enc.encode(cleartext.trim())
+      enc.encode(cleartext.trim()),
     );
 
     // Package as IV + Ciphertext in base64
@@ -89,7 +93,7 @@ export async function dpdpDecrypt(packagedBase64: string, customPhrase?: string)
   try {
     const dec = new TextDecoder();
     const key = await deriveKey(customPhrase || DEFAULT_KEY_PHRASE, DPDP_SALT);
-    
+
     const { iv, ciphertext } = JSON.parse(atob(packagedBase64));
     const ivArray = new Uint8Array(iv);
     const ciphertextArray = new Uint8Array(ciphertext);
@@ -97,7 +101,7 @@ export async function dpdpDecrypt(packagedBase64: string, customPhrase?: string)
     const cleartextBuffer = await window.crypto.subtle.decrypt(
       { name: "AES-GCM", iv: ivArray },
       key,
-      ciphertextArray
+      ciphertextArray,
     );
 
     return dec.decode(cleartextBuffer);

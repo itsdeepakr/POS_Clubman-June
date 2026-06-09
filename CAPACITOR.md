@@ -32,13 +32,13 @@ npx cap open android   # opens Android Studio
 
 ## Native capabilities mapped to Lovable spec
 
-| Spec ask | Capacitor plugin | Notes |
-|---|---|---|
-| True **background** geofencing | `@capacitor/geolocation` (foreground) + a community plugin like `@capacitor-community/background-geolocation` | The web build uses foreground `navigator.geolocation` as a graceful fallback. |
-| **Push** alerts for forum replies | `@capacitor/push-notifications` (FCM + APNs) | Hook into your existing Lovable Cloud Edge Function or backend. |
-| **NFC** member pass | `@capgo/capacitor-nfc` (community) | Web NFC works on Android Chrome only; native plugin covers iOS. |
-| Apple / Google **wallet pass** | `pkpass` files (iOS) and `Google Wallet REST API` (Android) | Generate server-side; deep-link from the Profile screen. |
-| **Crash reporting** | `@capacitor-community/firebase-crashlytics` or Sentry | Add `Sentry.init` in `src/main` for the web side. |
+| Spec ask                          | Capacitor plugin                                                                                              | Notes                                                                         |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| True **background** geofencing    | `@capacitor/geolocation` (foreground) + a community plugin like `@capacitor-community/background-geolocation` | The web build uses foreground `navigator.geolocation` as a graceful fallback. |
+| **Push** alerts for forum replies | `@capacitor/push-notifications` (FCM + APNs)                                                                  | Hook into your existing Lovable Cloud Edge Function or backend.               |
+| **NFC** member pass               | `@capgo/capacitor-nfc` (community)                                                                            | Web NFC works on Android Chrome only; native plugin covers iOS.               |
+| Apple / Google **wallet pass**    | `pkpass` files (iOS) and `Google Wallet REST API` (Android)                                                   | Generate server-side; deep-link from the Profile screen.                      |
+| **Crash reporting**               | `@capacitor-community/firebase-crashlytics` or Sentry                                                         | Add `Sentry.init` in `src/main` for the web side.                             |
 
 ## App Store metadata checklist
 
